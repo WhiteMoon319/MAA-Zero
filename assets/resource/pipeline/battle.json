@@ -1,0 +1,381 @@
+{
+    "BattlePreview": {
+        "focus": { "Node.Action.Succeeded": "已到达所选页面，未发起作战。" },
+        "next": []
+    },
+    "WaitAfterBattle": {
+        "focus": { "Node.Action.Succeeded": "等待手动返回主页面，最长 15 分钟，期间不会点击。" },
+        "next": ["ZeroHome"],
+        "rate_limit": 3000,
+        "timeout": 900000
+    },
+    "Battle": {
+        "next": []
+    },
+    "BattleOpen": {
+        "recognition": "And",
+        "all_of": ["ZeroHome"],
+        "action": "Click",
+        "target": [952, 200, 45, 24],
+        "post_delay": 6500,
+        "max_hit": 1,
+        "next": ["BattleMap"]
+    },
+    "BattleMap": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [1119, 71, 86, 26],
+                "only_rec": true,
+                "expected": ["^当前进度$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [157, 659, 72, 31],
+                "only_rec": true,
+                "expected": ["^主航线$"],
+                "threshold": 0.8
+            }
+        ]
+    },
+    "BattleSelectTraining": {
+        "recognition": "And",
+        "all_of": ["BattleMap", "BattleTrainingTab"],
+        "action": "Click",
+        "target": [403, 667, 49, 15],
+        "post_delay": 3200,
+        "max_hit": 2,
+        "next": ["BattleTraining", "BattleSelectTraining"]
+    },
+    "BattleTrainingTab": {
+        "recognition": "OCR",
+        "roi": [384, 658, 94, 33],
+        "only_rec": true,
+        "expected": ["^协力试炼$"],
+        "threshold": 0.8
+    },
+    "BattleTraining": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTrainingTab",
+            {
+                "recognition": "OCR",
+                "roi": [1095, 552, 109, 44],
+                "only_rec": true,
+                "expected": ["^前往章节$"],
+                "threshold": 0.8
+            }
+        ],
+        "next": []
+    },
+    "BountySelect": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [34, 126, 93, 31],
+                "only_rec": true,
+                "expected": ["^天台悬赏$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [102, 141],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["BountyGo", "BountySelect"]
+    },
+    "BountyGo": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [880, 136, 194, 65],
+                "only_rec": true,
+                "expected": ["^天台悬赏$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1130, 575],
+        "max_hit": 2,
+        "post_delay": 4000,
+        "next": ["BountyLevel", "BountyGo"]
+    },
+    "BountyLevel": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [1058, 627, 158, 49],
+                "only_rec": true,
+                "expected": ["^天台悬赏$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [141, 390, 80, 36],
+                "only_rec": true,
+                "expected": ["^悬赏[·. ]?1$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [106, 383],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["BountyReady", "BountyLevel"]
+    },
+    "BountyReady": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [759, 49, 165, 50],
+                "only_rec": true,
+                "expected": ["^悬赏[·. ]?1$"],
+                "threshold": 0.8
+            },
+            "BattleCost"
+        ],
+        "next": ["BattleDecision"]
+    },
+    "DeckSelect": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [34, 230, 93, 31],
+                "only_rec": true,
+                "expected": ["^甲板清障$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [102, 245],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["DeckGo", "DeckSelect"]
+    },
+    "DeckGo": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [880, 136, 194, 65],
+                "only_rec": true,
+                "expected": ["^甲板清障$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1130, 575],
+        "max_hit": 2,
+        "post_delay": 4000,
+        "next": ["DeckLevel", "DeckGo"]
+    },
+    "DeckLevel": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [1058, 627, 158, 49],
+                "only_rec": true,
+                "expected": ["^甲板清障$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [140, 269, 82, 34],
+                "only_rec": true,
+                "expected": ["^清障[·. ]?1$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [105, 261],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["DeckReady", "DeckLevel"]
+    },
+    "DeckReady": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [759, 49, 165, 50],
+                "only_rec": true,
+                "expected": ["^清障[·. ]?1$"],
+                "threshold": 0.8
+            },
+            "BattleCost"
+        ],
+        "next": ["BattleDecision"]
+    },
+    "BattleCost": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [1053, 586, 43, 34],
+                "only_rec": true,
+                "expected": ["^30$"],
+                "threshold": 0.95
+            },
+            {
+                "recognition": "OCR",
+                "roi": [986, 624, 119, 42],
+                "only_rec": true,
+                "expected": ["^前往作战$"],
+                "threshold": 0.9
+            }
+        ]
+    },
+    "BattleDecision": {
+        "next": [],
+        "timeout": 60000,
+        "rate_limit": 1200
+    },
+    "BattleStage": {
+        "recognition": "OCR",
+        "roi": [759, 49, 165, 50],
+        "only_rec": true,
+        "expected": ["^未选择$"],
+        "threshold": 0.86
+    },
+    "BattleTeamStage": {
+        "recognition": "OCR",
+        "roi": [965, 110, 111, 49],
+        "only_rec": true,
+        "expected": ["^未选择$"],
+        "threshold": 0.9
+    },
+    "BattleResultStage": {
+        "recognition": "OCR",
+        "roi": [103, 332, 78, 36],
+        "only_rec": true,
+        "expected": ["^未选择$"],
+        "threshold": 0.88
+    },
+    "BattleEnough": {
+        "recognition": "OCR",
+        "roi": [1123, 26, 96, 37],
+        "only_rec": true,
+        "expected": ["^([3-9][0-9]|[1-9][0-9]{2,})/[1-9][0-9]*$"],
+        "threshold": 0.95
+    },
+    "BattleRound": {
+        "recognition": "And",
+        "all_of": ["BattleStage", "BattleCost", "BattleEnough"],
+        "action": "Click",
+        "target": [1019, 644],
+        "max_hit": 1,
+        "post_delay": 2500,
+        "next": ["BattleDeploy"],
+        "timeout": 20000
+    },
+    "BattleDeploy": {
+        "focus": { "Node.Action.Succeeded": "已使用当前编队出战，等待结算。" },
+        "recognition": "And",
+        "all_of": [
+            "BattleTeamStage",
+            {
+                "recognition": "OCR",
+                "roi": [1033, 510, 94, 44],
+                "only_rec": true,
+                "expected": ["^选择协战$"],
+                "threshold": 0.9
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1044, 565, 38, 36],
+                "only_rec": true,
+                "expected": ["^30$"],
+                "threshold": 0.95
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1042, 611, 153, 43],
+                "only_rec": true,
+                "expected": ["^前往作战$"],
+                "threshold": 0.9
+            }
+        ],
+        "action": "Click",
+        "target": [1110, 635],
+        "post_delay": 5000,
+        "rate_limit": 2200,
+        "timeout": 420000,
+        "next": ["BattleWon", "BattleFailed"]
+    },
+    "BattleWon": {
+        "focus": { "Node.Action.Succeeded": "作战胜利，返回关卡核对精神力。" },
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [26, 365, 272, 82],
+                "only_rec": true,
+                "expected": ["^作战胜利$"],
+                "threshold": 0.9
+            },
+            "BattleResultStage"
+        ],
+        "action": "Click",
+        "target": [640, 405],
+        "post_delay": 4200,
+        "next": ["BattleDecision"]
+    },
+    "BattleFailed": {
+        "focus": { "Node.Action.Starting": "本局作战失败，停止连刷。" },
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [26, 365, 272, 82],
+                "only_rec": true,
+                "expected": ["^作战(失败|失利)$"],
+                "threshold": 0.9
+            },
+            "BattleResultStage"
+        ],
+        "action": "StopTask"
+    },
+    "BattleLow": {
+        "focus": { "Node.Action.Succeeded": "精神力不足 30，结束本项作战。" },
+        "recognition": "And",
+        "all_of": [
+            "BattleStage",
+            "BattleCost",
+            {
+                "recognition": "OCR",
+                "roi": [1123, 26, 96, 37],
+                "only_rec": true,
+                "expected": ["^([0-9]|[12][0-9])/[1-9][0-9]*$"],
+                "threshold": 0.95
+            }
+        ],
+        "next": ["BattleHome"]
+    },
+    "BattleLimit": {
+        "focus": { "Node.Action.Succeeded": "已达到指定作战次数。" },
+        "recognition": "And",
+        "all_of": ["BattleStage", "BattleCost", "BattleEnough"],
+        "next": ["BattleHome"]
+    },
+    "BattleHome": {
+        "recognition": "And",
+        "all_of": ["BattleStage", "BattleCost"],
+        "action": "Click",
+        "target": [235, 42],
+        "max_hit": 1,
+        "post_delay": 3800,
+        "next": ["ZeroHome"]
+    }
+}

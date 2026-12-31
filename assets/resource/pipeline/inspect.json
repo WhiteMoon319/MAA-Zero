@@ -1,0 +1,74 @@
+{
+    "InspectTop": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [245, 163, 315, 40], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [555, 207, 126, 28], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [245, 277, 315, 40], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [555, 320, 126, 28], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [245, 390, 315, 40], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [555, 433, 126, 28], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] }
+        ],
+        "action": "Swipe",
+        "begin": [570, 470],
+        "end": [570, 168],
+        "duration": 650,
+        "post_delay": 1600,
+        "next": ["InspectBottom"]
+    },
+    "InspectBottom": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [245, 210, 315, 40], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [555, 251, 126, 28], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [245, 323, 315, 40], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [555, 365, 126, 28], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [245, 437, 315, 40], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] },
+            { "recognition": "Or", "any_of": [
+                { "recognition": "OCR", "roi": [555, 478, 126, 28], "only_rec": true, "threshold": 0.75 },
+                { "recognition": "DirectHit" }
+            ] }
+        ],
+        "action": "Swipe",
+        "begin": [570, 168],
+        "end": [570, 470],
+        "duration": 650,
+        "post_delay": 1600,
+        "next": ["DailyBack"]
+    }
+}

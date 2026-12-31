@@ -1,0 +1,147 @@
+{
+    "Shop": {
+        "next": ["ShopOpen"]
+    },
+    "ShopOpen": {
+        "recognition": "And",
+        "all_of": [
+            "ZeroHome",
+            {
+                "recognition": "OCR",
+                "roi": [969, 555, 54, 37],
+                "only_rec": true,
+                "expected": ["^商店$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [992, 571],
+        "max_hit": 2,
+        "post_delay": 4500,
+        "next": ["ShopOffers", "ShopOpen"]
+    },
+    "ShopMenu": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [970, 90, 100, 33],
+                "only_rec": true,
+                "expected": ["^特惠补给$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [790, 90, 96, 33],
+                "only_rec": true,
+                "expected": ["^家具商铺$"],
+                "threshold": 0.8
+            }
+        ]
+    },
+    "ShopOffers": {
+        "recognition": "And",
+        "all_of": ["ShopMenu"],
+        "action": "Click",
+        "target": [1013, 108],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["ShopDay", "ShopOffers"]
+    },
+    "ShopDay": {
+        "recognition": "And",
+        "all_of": [
+            "ShopMenu",
+            {
+                "recognition": "OCR",
+                "roi": [709, 150, 64, 38],
+                "only_rec": true,
+                "expected": ["^限定$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [866, 149, 47, 37],
+                "only_rec": true,
+                "expected": ["^每日$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [871, 168],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["ShopSold", "ShopFree", "ShopDay"]
+    },
+    "ShopLogin": {
+        "recognition": "And",
+        "all_of": [
+            "ShopMenu",
+            {
+                "recognition": "OCR",
+                "roi": [481, 605, 76, 36],
+                "only_rec": true,
+                "expected": ["^登录礼遇$"],
+                "threshold": 0.9
+            },
+            {
+                "recognition": "OCR",
+                "roi": [470, 648, 75, 37],
+                "only_rec": true,
+                "expected": ["^免费$"],
+                "threshold": 0.9
+            }
+        ]
+    },
+    "ShopSold": {
+        "focus": { "Node.Action.Succeeded": "已确认今日免费礼遇剩余 0 次。" },
+        "recognition": "And",
+        "all_of": [
+            "ShopLogin",
+            {
+                "recognition": "OCR",
+                "roi": [411, 222, 118, 30],
+                "only_rec": true,
+                "expected": ["^本日剩余0/1$"],
+                "threshold": 0.8
+            }
+        ],
+        "next": ["ShopBack"]
+    },
+    "ShopFree": {
+        "recognition": "And",
+        "all_of": [
+            "ShopLogin",
+            {
+                "recognition": "OCR",
+                "roi": [411, 222, 118, 30],
+                "only_rec": true,
+                "expected": ["^本日剩余1/1$"],
+                "threshold": 0.9
+            }
+        ],
+        "action": "Click",
+        "target": [509, 660],
+        "max_hit": 1,
+        "post_delay": 2600,
+        "next": ["ShopReward", "ShopSold"]
+    },
+    "ShopReward": {
+        "recognition": "And",
+        "all_of": ["DailyDismiss"],
+        "action": "Click",
+        "target": [640, 670],
+        "max_hit": 1,
+        "post_delay": 2200,
+        "next": ["ShopSold"]
+    },
+    "ShopBack": {
+        "recognition": "And",
+        "all_of": ["ShopSold"],
+        "action": "Click",
+        "target": [96, 40],
+        "max_hit": 2,
+        "post_delay": 3100,
+        "next": ["ZeroHome", "ShopBack"]
+    }
+}

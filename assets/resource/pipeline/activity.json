@@ -1,0 +1,222 @@
+{
+    "DailyLabel20": {
+        "recognition": "OCR",
+        "roi": [484, 560, 38, 31],
+        "only_rec": true,
+        "expected": ["^20$"],
+        "threshold": 0.8
+    },
+    "DailyChecked20": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "ColorMatch",
+                "roi": [450, 624, 106, 25],
+                "lower": [218, 218, 218],
+                "upper": [255, 255, 255],
+                "count": 220,
+                "connected": false
+            },
+            "DailyLabel20",
+            "DailyPage"
+        ],
+        "next": ["DailyChecked40", "DailyTier40"],
+        "timeout": 7000
+    },
+    "DailyTier20": {
+        "recognition": "And",
+        "all_of": [
+            "DailyLabel20",
+            {
+                "recognition": "OCR",
+                "roi": [263, 608, 95, 60],
+                "only_rec": true,
+                "expected": ["^([2468]0|100)$"],
+                "threshold": 0.85
+            },
+            "DailyPage"
+        ],
+        "action": "Click",
+        "target": [465, 636],
+        "max_hit": 1,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyLabel40": {
+        "recognition": "OCR",
+        "roi": [686, 560, 38, 31],
+        "only_rec": true,
+        "expected": ["^40$"],
+        "threshold": 0.8
+    },
+    "DailyChecked40": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "ColorMatch",
+                "roi": [652, 624, 106, 25],
+                "lower": [218, 218, 218],
+                "upper": [255, 255, 255],
+                "count": 220,
+                "connected": false
+            },
+            "DailyLabel40",
+            "DailyPage"
+        ],
+        "next": ["DailyChecked60", "DailyTier60"],
+        "timeout": 7000
+    },
+    "DailyTier40": {
+        "recognition": "And",
+        "all_of": [
+            "DailyLabel40",
+            {
+                "recognition": "OCR",
+                "roi": [263, 608, 95, 60],
+                "only_rec": true,
+                "expected": ["^([468]0|100)$"],
+                "threshold": 0.85
+            },
+            "DailyPage"
+        ],
+        "action": "Click",
+        "target": [667, 636],
+        "max_hit": 1,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyLabel60": {
+        "recognition": "OCR",
+        "roi": [895, 560, 38, 31],
+        "only_rec": true,
+        "expected": ["^60$"],
+        "threshold": 0.8
+    },
+    "DailyChecked60": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "ColorMatch",
+                "roi": [861, 624, 106, 25],
+                "lower": [218, 218, 218],
+                "upper": [255, 255, 255],
+                "count": 220,
+                "connected": false
+            },
+            "DailyLabel60",
+            "DailyPage"
+        ],
+        "next": ["DailyChecked80", "DailyTier80"],
+        "timeout": 7000
+    },
+    "DailyTier60": {
+        "recognition": "And",
+        "all_of": [
+            "DailyLabel60",
+            {
+                "recognition": "OCR",
+                "roi": [263, 608, 95, 60],
+                "only_rec": true,
+                "expected": ["^([68]0|100)$"],
+                "threshold": 0.85
+            },
+            "DailyPage"
+        ],
+        "action": "Click",
+        "target": [876, 636],
+        "max_hit": 1,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyLabel80": {
+        "recognition": "OCR",
+        "roi": [1100, 560, 38, 31],
+        "only_rec": true,
+        "expected": ["^80$"],
+        "threshold": 0.8
+    },
+    "DailyChecked80": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "ColorMatch",
+                "roi": [1066, 624, 106, 25],
+                "lower": [218, 218, 218],
+                "upper": [255, 255, 255],
+                "count": 220,
+                "connected": false
+            },
+            "DailyLabel80",
+            "DailyPage"
+        ],
+        "action": "Swipe",
+        "begin": [1125, 636],
+        "end": [475, 636],
+        "duration": 650,
+        "post_delay": 1200,
+        "next": ["DailyChecked100", "DailyTier100"],
+        "timeout": 7000
+    },
+    "DailyTier80": {
+        "recognition": "And",
+        "all_of": [
+            "DailyLabel80",
+            {
+                "recognition": "OCR",
+                "roi": [263, 608, 95, 60],
+                "only_rec": true,
+                "expected": ["^([8]0|100)$"],
+                "threshold": 0.85
+            },
+            "DailyPage"
+        ],
+        "action": "Click",
+        "target": [1081, 636],
+        "max_hit": 1,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyLabel100": {
+        "recognition": "OCR",
+        "roi": [1119, 560, 38, 31],
+        "only_rec": true,
+        "expected": ["^100$"],
+        "threshold": 0.8
+    },
+    "DailyChecked100": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "ColorMatch",
+                "roi": [1084, 624, 106, 25],
+                "lower": [218, 218, 218],
+                "upper": [255, 255, 255],
+                "count": 220,
+                "connected": false
+            },
+            "DailyLabel100",
+            "DailyPage"
+        ],
+        "next": ["DailyFinished"],
+        "timeout": 7000
+    },
+    "DailyTier100": {
+        "recognition": "And",
+        "all_of": [
+            "DailyLabel100",
+            {
+                "recognition": "OCR",
+                "roi": [263, 608, 95, 60],
+                "only_rec": true,
+                "expected": ["^100$"],
+                "threshold": 0.85
+            },
+            "DailyPage"
+        ],
+        "action": "Click",
+        "target": [1099, 636],
+        "max_hit": 1,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    }
+}

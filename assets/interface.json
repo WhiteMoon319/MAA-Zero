@@ -1,109 +1,641 @@
 {
-    // 本文件主要定义了通用 UI 的行为和显示内容
-    // 可参考文档和示例添加更多您需要的功能
-    // 文档：https://maafw.xyz/docs/3.3-ProjectInterfaceV2
-    // 示例：https://github.com/MaaXYZ/MaaFramework/blob/main/sample/interface.json
     "interface_version": 2,
-    "name": "MaaXXX",
-    "description": "这是一个使用 MaaFramework 创建的新项目。",
-    "contact": "QQ群: 123456789",
+    "name": "Maa Zero",
+    "version": "0.3.1",
+    "description": "《赤潮：零纪元》日常助手",
     "license": "MIT",
-    "welcome": "首次使用！欢迎使用 MAA!",
-    // 填写项目地址和版本号可实现自动更新功能
-    "github": "https://github.com/MaaXYZ/MaaPracticeBoilerplate",
-    "version": "1.0.0",
-    // Mirror酱为第三方分发服务，新项目默认关闭
-    // 若有需要请联系 Mirror酱 开通，直接自行开启是无法使用的
-    // "mirrorchyan_rid": "MaaXXX",
-    // "mirrorchyan_multiplatform": true,
+    "welcome": "请使用 16:9 横屏并提前登录。MuMu 多屏模式请使用项目中的 Maa Zero.cmd 或 run_zero.py。",
     "controller": [
         {
             "name": "安卓端",
             "type": "Adb",
-            "display_short_side": 720 // 默认缩放分辨率的短边长度
-        },
-        {
-            "name": "桌面端",
-            "type": "Win32",
-            "win32": {
-                "class_regex": ".*",
-                "window_regex": "Visual Studio",
-                // 截图及控制方式，请根据项目实际情况修改
-                // 文档: https://maafw.xyz/docs/2.4-ControlMethods
-                "screencap": "PrintWindow", // 截图方式
-                "mouse": "PostMessageWithCursorPos", // 鼠标控制方式
-                "keyboard": "PostMessageWithCursorPos" // 键盘控制方式
-            }
+            "display_short_side": 720
         }
     ],
     "resource": [
         {
-            "name": "官服",
-            "path": [
-                "./resource"
+            "name": "赤潮：零纪元",
+            "path": ["./resource"]
+        }
+    ],
+    "group": [
+        {
+            "name": "准备"
+        },
+        {
+            "name": "日常"
+        },
+        {
+            "name": "战斗"
+        },
+        {
+            "name": "收尾"
+        }
+    ],
+    "preset": [
+        {
+            "name": "日常队列",
+            "description": "按需勾选。送礼须另选角色，作战默认只选关，统一领奖排在末尾。",
+            "task": [
+                { "name": "启动游戏并进入主页面", "enabled": false },
+                { "name": "查看每日航务进度", "enabled": false },
+                { "name": "角色送礼", "enabled": false },
+                { "name": "商店免费登录礼遇", "enabled": false },
+                { "name": "协力试炼与主航线", "enabled": false },
+                { "name": "统一领取每日航务", "enabled": false }
             ]
         },
         {
-            "name": "B 服",
-            "path": [
-                "./resource"
-                // "./resource_bilibili"
+            "name": "悬赏 3 次与清障 2 次",
+            "description": "请逐项勾选。两组均启用时最多消耗 150 精神力，体力不足不补充。",
+            "task": [
+                { "name": "启动游戏并进入主页面", "enabled": false },
+                {
+                    "name": "协力试炼与主航线",
+                    "enabled": false,
+                    "option": {
+                        "战斗入口": "悬赏·1",
+                        "作战模式": "指定次数",
+                        "作战次数": { "times": "3" }
+                    }
+                },
+                {
+                    "name": "协力试炼与主航线",
+                    "enabled": false,
+                    "option": {
+                        "战斗入口": "清障·1",
+                        "作战模式": "指定次数",
+                        "作战次数": { "times": "2" }
+                    }
+                },
+                { "name": "统一领取每日航务", "enabled": false }
             ]
         }
     ],
-    // 可选的 agent 示例
-    // "agent": {
-    //     "child_exec": "python",
-    //     "child_args": [
-    //         "./agent/main.py"
-    //     ]
-    // },
     "task": [
         {
-            "name": "普通任务",
-            "entry": "MyTask1"
+            "name": "启动游戏并进入主页面",
+            "description": "支持标题页、待机唤醒和从主航线章节地图返回首页。不会跳过剧情或处理未知弹窗。",
+            "entry": "ZeroStart",
+            "group": ["准备"],
+            "default_check": false
         },
         {
-            "name": "选项任务",
-            "entry": "MyTask2",
-            "option": [
-                "任务选项1"
-            ]
+            "name": "查看每日航务进度",
+            "description": "仅检查两屏航务，返回首页，不领取奖励。",
+            "group": ["准备"],
+            "entry": "Inspect",
+            "default_check": false
         },
         {
-            "name": "参数任务",
-            "entry": "MyTask3",
-            "option": [
-                "任务选项1"
-            ],
-            "pipeline_override": {}
+            "name": "角色送礼",
+            "description": "仅在开启赠送、选择角色且今日还能送 5/5 时，赠送面板预选的礼物一件。不会聊天。",
+            "entry": "Gift",
+            "group": ["日常"],
+            "option": ["是否赠送"],
+            "default_check": false
         },
         {
-            "name": "自定义识别与动作示例",
-            "entry": "FindSmallestNumber"
+            "name": "商店免费登录礼遇",
+            "description": "只领特惠补给中的每日免费登录礼遇，已售罄则返回。",
+            "group": ["日常"],
+            "entry": "Shop",
+            "default_check": false
+        },
+        {
+            "name": "协力试炼与主航线",
+            "description": "主航线、协力试炼仅导航。仅选关后还有任务时，请开启「等待回首页」。自动作战每局使用当前编队，消耗 30 精神力，不补充。",
+            "group": ["战斗"],
+            "entry": "Battle",
+            "option": ["战斗入口"],
+            "default_check": false
+        },
+        {
+            "name": "统一领取每日航务",
+            "description": "从主页面进入任务，领取已完成的每日航务和活跃奖励，返回主页面。",
+            "group": ["收尾"],
+            "entry": "Award",
+            "default_check": false
         }
     ],
     "option": {
-        "任务选项1": {
+        "战斗入口": {
             "type": "select",
+            "default_case": "未选择",
             "cases": [
                 {
-                    "name": "文本1",
+                    "name": "未选择",
                     "pipeline_override": {
-                        "OcrTask": {
-                            "text": "文本1"
+                        "Battle": {
+                            "next": []
+                        },
+                        "BattleMap": {
+                            "next": []
+                        },
+                        "BattleTraining": {
+                            "next": []
                         }
                     }
                 },
                 {
-                    "name": "文本2",
+                    "name": "主航线",
+                    "option": ["等待回首页"],
                     "pipeline_override": {
-                        "OcrTask": {
-                            "text": "文本2"
+                        "Battle": {
+                            "next": ["BattleOpen"]
+                        },
+                        "BattleMap": {
+                            "next": ["BattlePreview"]
+                        },
+                        "BattleTraining": {
+                            "next": []
+                        }
+                    }
+                },
+                {
+                    "name": "协力试炼",
+                    "option": ["等待回首页"],
+                    "pipeline_override": {
+                        "Battle": {
+                            "next": ["BattleOpen"]
+                        },
+                        "BattleMap": {
+                            "next": ["BattleSelectTraining"]
+                        },
+                        "BattleTraining": {
+                            "next": ["BattlePreview"]
+                        }
+                    }
+                },
+                {
+                    "name": "悬赏·1",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": {
+                            "next": ["BattleOpen"]
+                        },
+                        "BattleMap": {
+                            "next": ["BattleSelectTraining"]
+                        },
+                        "BattleTraining": {
+                            "next": ["BountySelect"]
+                        },
+                        "BattleStage": {
+                            "expected": ["^悬赏[·. ]?1$"]
+                        },
+                        "BattleTeamStage": {
+                            "expected": ["^悬赏[·. ]?1$"]
+                        },
+                        "BattleResultStage": {
+                            "expected": ["^悬赏[·. ]?1$"]
+                        }
+                    }
+                },
+                {
+                    "name": "清障·1",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": {
+                            "next": ["BattleOpen"]
+                        },
+                        "BattleMap": {
+                            "next": ["BattleSelectTraining"]
+                        },
+                        "BattleTraining": {
+                            "next": ["DeckSelect"]
+                        },
+                        "BattleStage": {
+                            "expected": ["^清障[·. ]?1$"]
+                        },
+                        "BattleTeamStage": {
+                            "expected": ["^清障[·. ]?1$"]
+                        },
+                        "BattleResultStage": {
+                            "expected": ["^清障[·. ]?1$"]
                         }
                     }
                 }
             ]
+        },
+        "是否赠送": {
+            "type": "switch",
+            "default_case": "No",
+            "cases": [
+                {
+                    "name": "No",
+                    "label": "关闭",
+                    "pipeline_override": {
+                        "Gift": {
+                            "next": []
+                        }
+                    }
+                },
+                {
+                    "name": "Yes",
+                    "label": "开启",
+                    "option": ["赠送角色"],
+                    "pipeline_override": {
+                        "Gift": {
+                            "next": ["GiftArmed"]
+                        }
+                    }
+                }
+            ]
+        },
+        "赠送角色": {
+            "type": "select",
+            "default_case": "未选择",
+            "cases": [
+                {
+                    "name": "未选择",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": []
+                        }
+                    }
+                },
+                {
+                    "name": "洛无愿",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^洛无愿$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^洛无愿$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^洛无愿$"]
+                        }
+                    }
+                },
+                {
+                    "name": "法拉尔",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^法拉尔$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^法拉尔$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^法拉尔$"]
+                        }
+                    }
+                },
+                {
+                    "name": "流烽",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^流烽$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^流烽$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^流烽$"]
+                        }
+                    }
+                },
+                {
+                    "name": "利齿",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^利齿$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^利齿$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^利齿$"]
+                        }
+                    }
+                },
+                {
+                    "name": "瑟瓦尔",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^瑟瓦尔$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^瑟瓦尔$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^瑟瓦尔$"]
+                        }
+                    }
+                },
+                {
+                    "name": "奥普雷",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^奥普雷$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^奥普雷$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^奥普雷$"]
+                        }
+                    }
+                },
+                {
+                    "name": "莱蒙",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^莱蒙$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^莱蒙$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^莱蒙$"]
+                        }
+                    }
+                },
+                {
+                    "name": "约书亚",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^约书亚$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^约书亚$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^约书亚$"]
+                        }
+                    }
+                },
+                {
+                    "name": "瑞冬",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^瑞冬$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^瑞冬$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^瑞冬$"]
+                        }
+                    }
+                },
+                {
+                    "name": "伊格那",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^伊格那$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^伊格那$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^伊格那$"]
+                        }
+                    }
+                },
+                {
+                    "name": "安多尼",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^安多尼$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^安多尼$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^安多尼$"]
+                        }
+                    }
+                },
+                {
+                    "name": "咏昼",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^咏昼$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^咏昼$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^咏昼$"]
+                        }
+                    }
+                },
+                {
+                    "name": "尤里",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^尤里$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^尤里$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^尤里$"]
+                        }
+                    }
+                },
+                {
+                    "name": "皮皮",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^皮皮$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^皮皮$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^皮皮$"]
+                        }
+                    }
+                },
+                {
+                    "name": "弹痕",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^弹痕$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^弹痕$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^弹痕$"]
+                        },
+                        "GiftSlot": {
+                            "roi": [87, 334, 46, 25],
+                            "expected": ["^弹痕$"]
+                        },
+                        "GiftSlotClick": {
+                            "target": [76, 284]
+                        }
+                    }
+                },
+                {
+                    "name": "零",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^零$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^零$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^零$"]
+                        },
+                        "GiftSlot": {
+                            "roi": [318, 173, 28, 29],
+                            "expected": ["^零$"]
+                        },
+                        "GiftSlotClick": {
+                            "target": [295, 128]
+                        }
+                    }
+                },
+                {
+                    "name": "海冥",
+                    "pipeline_override": {
+                        "GiftArmed": {
+                            "next": ["GiftOpen"]
+                        },
+                        "GiftSearch": {
+                            "expected": ["^海冥$"]
+                        },
+                        "GiftName": {
+                            "expected": ["^海冥$"]
+                        },
+                        "GiftRecipient": {
+                            "expected": ["^海冥$"]
+                        },
+                        "GiftSlot": {
+                            "roi": [196, 175, 45, 27],
+                            "expected": ["^海冥$"]
+                        },
+                        "GiftSlotClick": {
+                            "target": [185, 128]
+                        }
+                    }
+                }
+            ]
+        },
+        "等待回首页": {
+            "type": "switch",
+            "default_case": "No",
+            "description": "开启后只识别首页，最多等待 15 分钟。手动回到首页后继续后续任务。单独选关时可以关闭。",
+            "cases": [
+                {
+                    "name": "No",
+                    "label": "关闭",
+                    "pipeline_override": { "BattlePreview": { "next": [] } }
+                },
+                {
+                    "name": "Yes",
+                    "label": "开启",
+                    "pipeline_override": { "BattlePreview": { "next": ["WaitAfterBattle"] } }
+                }
+            ]
+        },
+        "作战模式": {
+            "type": "select",
+            "default_case": "仅选关",
+            "description": "自动作战沿用游戏当前编队，每局消耗 30 精神力，失败或无法确认结算则停止。",
+            "cases": [
+                {
+                    "name": "仅选关",
+                    "option": ["等待回首页"],
+                    "pipeline_override": {
+                        "BattleDecision": {
+                            "next": ["BattlePreview"]
+                        }
+                    }
+                },
+                {
+                    "name": "指定次数",
+                    "option": ["作战次数"],
+                    "pipeline_override": {
+                        "BattleDecision": {
+                            "next": ["BattleRound", "BattleLow", "BattleLimit"]
+                        }
+                    }
+                },
+                {
+                    "name": "刷到精神力不足",
+                    "pipeline_override": {
+                        "BattleDecision": {
+                            "next": ["BattleRound", "BattleLow", "BattleLimit"]
+                        },
+                        "BattleRound": {
+                            "max_hit": 4294967295
+                        }
+                    }
+                }
+            ]
+        },
+        "作战次数": {
+            "type": "input",
+            "inputs": [
+                {
+                    "name": "times",
+                    "label": "次数",
+                    "default": "1",
+                    "pipeline_type": "int",
+                    "verify": "^[1-9][0-9]{0,2}$",
+                    "pattern_msg": "请输入 1 至 999 的整数"
+                }
+            ],
+            "pipeline_override": {
+                "BattleRound": {
+                    "max_hit": "{times}"
+                }
+            }
         }
     }
 }

@@ -1,0 +1,124 @@
+{
+    "RecoverHome": {
+        "next": ["ZeroHome"],
+        "timeout": 5000
+    },
+    "ZeroStart": {
+        "action": "StartApp",
+        "package": "cn.yomio.zeroera/.privacy.PrivacyConsentActivity",
+        "next": ["ZeroWait"]
+    },
+    "ZeroWait": {
+        "next": ["ZeroHome", "ZeroEnter", "ZeroWake", "ZeroChapterHome"],
+        "timeout": 120000
+    },
+    "ZeroWake": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [1042, 660, 210, 31],
+                "only_rec": true,
+                "expected": ["月.*日.*星期"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1000, 558, 250, 88],
+                "only_rec": true,
+                "expected": ["^[0-9]{1,2}[:：][0-9]{2}$"],
+                "threshold": 0.85
+            }
+        ],
+        "action": "Click",
+        "target": [851, 596],
+        "max_hit": 1,
+        "post_delay": 1600,
+        "next": ["ZeroHome", "ZeroChapterHome"]
+    },
+    "ZeroChapterHome": {
+        "focus": { "Node.Action.Succeeded": "已从主航线章节地图点击首页，等待确认。" },
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "ColorMatch",
+                "roi": [202, 23, 70, 38],
+                "lower": [180, 180, 180],
+                "upper": [255, 255, 255],
+                "count": 1700,
+                "connected": false
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": [221, 29, 32, 26],
+                "lower": [0, 0, 0],
+                "upper": [90, 90, 90],
+                "count": 110,
+                "connected": false
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1060, 603, 116, 30],
+                "only_rec": true,
+                "expected": ["^CHAPTER *[0-9]+$"],
+                "threshold": 0.85
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1123, 26, 96, 37],
+                "only_rec": true,
+                "expected": ["^[0-9]+/[1-9][0-9]*$"],
+                "threshold": 0.9
+            }
+        ],
+        "action": "Click",
+        "target": [235, 42],
+        "max_hit": 1,
+        "post_delay": 3800,
+        "timeout": 20000,
+        "next": ["ZeroHome"]
+    },
+    "ZeroEnter": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [610, 557, 60, 31],
+                "only_rec": true,
+                "expected": ["^启\\s*航$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [683, 320, 151, 64],
+                "only_rec": true,
+                "expected": ["零纪元"],
+                "threshold": 0.75
+            }
+        ],
+        "action": "Click",
+        "target": [635, 570, 10, 6],
+        "max_hit": 2,
+        "post_delay": 18000,
+        "next": ["ZeroWait"]
+    },
+    "ZeroHome": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [930, 189, 76, 41],
+                "only_rec": true,
+                "expected": ["^起航$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1135, 362, 114, 38],
+                "only_rec": true,
+                "expected": ["舱内实况"],
+                "threshold": 0.8
+            }
+        ]
+    }
+}

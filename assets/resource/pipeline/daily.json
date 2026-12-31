@@ -1,0 +1,156 @@
+{
+    "Award": {
+        "anchor": { "DailyTarget": "DailyCheck" },
+        "next": ["DailyOpen"]
+    },
+    "Inspect": {
+        "anchor": { "DailyTarget": "InspectTop" },
+        "next": ["DailyOpen"]
+    },
+    "DailyOpen": {
+        "recognition": "And",
+        "all_of": ["ZeroHome"],
+        "action": "Click",
+        "target": [54, 133, 18, 16],
+        "max_hit": 2,
+        "post_delay": 3200,
+        "next": ["[Anchor]DailyTarget", "DailyTab", "DailyOpen"]
+    },
+    "DailyTab": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [49, 206, 107, 33],
+                "only_rec": true,
+                "expected": ["^每日航务$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [50, 289, 109, 33],
+                "only_rec": true,
+                "expected": ["^每周航务$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [82, 218, 35, 14],
+        "max_hit": 2,
+        "post_delay": 1600,
+        "next": ["[Anchor]DailyTarget", "DailyTab"]
+    },
+    "DailyPage": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [263, 560, 97, 31],
+                "only_rec": true,
+                "expected": ["^本日活跃$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1034, 79, 150, 32],
+                "only_rec": true,
+                "expected": ["航务每日.*刷新"],
+                "threshold": 0.8
+            }
+        ]
+    },
+    "DailyCheck": {
+        "recognition": "And",
+        "all_of": ["DailyPage"],
+        "next": ["DailyClaim", "DailyFinished", "DailyPending"],
+        "timeout": 12000
+    },
+    "DailyClaim": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "ColorMatch",
+                "roi": [1069, 175, 121, 32],
+                "lower": [185, 40, 30],
+                "upper": [255, 115, 110],
+                "count": 2000,
+                "connected": false
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1097, 174, 65, 38],
+                "only_rec": true,
+                "expected": ["^领取$"],
+                "threshold": 0.85
+            },
+            "DailyPage"
+        ],
+        "action": "Click",
+        "target": [1110, 182, 38, 22],
+        "max_hit": 6,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyDismiss": {
+        "focus": { "Node.Action.Succeeded": "已确认获得物资。" },
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [567, 52, 147, 47],
+                "only_rec": true,
+                "expected": ["^获得物资$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [569, 664, 142, 28],
+                "only_rec": true,
+                "expected": ["触碰屏幕可退出"],
+                "threshold": 0.75
+            }
+        ],
+        "action": "Click",
+        "target": [612, 653, 56, 22],
+        "post_delay": 1400,
+        "next": ["DailyCheck"]
+    },
+    "DailyFinished": {
+        "recognition": "ColorMatch",
+        "roi": [152, 202, 16, 16],
+        "lower": [203, 153, 0],
+        "upper": [255, 235, 125],
+        "count": 30,
+        "connected": false,
+        "inverse": true,
+        "next": ["DailyScore", "DailyBack"]
+    },
+    "DailyPending": {
+        "recognition": "And",
+        "all_of": ["DailyPage"],
+        "action": "Swipe",
+        "begin": [475, 636],
+        "end": [1125, 636],
+        "duration": 650,
+        "post_delay": 1200,
+        "next": ["DailyChecked20", "DailyTier20"],
+        "timeout": 7000
+    },
+    "DailyScore": {
+        "recognition": "OCR",
+        "roi": [263, 608, 95, 60],
+        "only_rec": true,
+        "expected": ["^(0|[2468]0|100)$"],
+        "threshold": 0.85,
+        "next": ["DailyBack"]
+    },
+    "DailyBack": {
+        "recognition": "And",
+        "all_of": ["DailyPage"],
+        "action": "Click",
+        "target": [78, 33, 45, 20],
+        "post_delay": 3200,
+        "max_hit": 2,
+        "next": ["ZeroHome", "DailyBack"]
+    }
+}

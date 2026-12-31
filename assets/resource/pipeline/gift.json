@@ -1,0 +1,273 @@
+{
+    "Gift": {
+        "next": []
+    },
+    "GiftArmed": {
+        "next": []
+    },
+    "GiftOpen": {
+        "recognition": "And",
+        "all_of": [
+            "ZeroHome",
+            {
+                "recognition": "OCR",
+                "roi": [962, 466, 84, 42],
+                "only_rec": true,
+                "expected": ["^失序者$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [990, 483],
+        "max_hit": 2,
+        "post_delay": 4500,
+        "next": ["GiftList", "GiftOpen"]
+    },
+    "GiftDetail": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [152, 124, 64, 35],
+                "only_rec": true,
+                "expected": ["^详情$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1057, 650, 76, 36],
+                "only_rec": true,
+                "expected": ["^晋升$"],
+                "threshold": 0.8
+            }
+        ]
+    },
+    "GiftList": {
+        "recognition": "And",
+        "all_of": ["GiftDetail"],
+        "action": "Click",
+        "target": [65, 665],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["GiftChoose", "GiftSlotClick", "GiftScroll", "GiftList"]
+    },
+    "GiftGrid": {
+        "recognition": "OCR",
+        "roi": [50, 9, 83, 30],
+        "only_rec": true,
+        "expected": ["^角色列表$"],
+        "threshold": 0.8
+    },
+    "GiftSearch": {
+        "recognition": "OCR",
+        "roi": [17, 40, 343, 595],
+        "expected": ["^未选择$"],
+        "threshold": 0.8
+    },
+    "GiftSlot": {
+        "recognition": "OCR",
+        "roi": [318, 173, 28, 29],
+        "only_rec": true,
+        "expected": ["^未选择$"],
+        "threshold": 0.95
+    },
+    "GiftSlotClick": {
+        "recognition": "And",
+        "all_of": ["GiftGrid", "GiftSlot"],
+        "action": "Click",
+        "target": [295, 128],
+        "max_hit": 1,
+        "post_delay": 1600,
+        "next": ["GiftCloseList"]
+    },
+    "GiftChoose": {
+        "recognition": "And",
+        "all_of": ["GiftSearch", "GiftGrid"],
+        "action": "Click",
+        "target": true,
+        "max_hit": 2,
+        "post_delay": 1500,
+        "next": ["GiftCloseList", "GiftChoose"],
+        "target_offset": [0, -36, 0, 0]
+    },
+    "GiftScroll": {
+        "recognition": "And",
+        "all_of": ["GiftGrid"],
+        "action": "Swipe",
+        "begin": [183, 578],
+        "end": [183, 155],
+        "duration": 600,
+        "max_hit": 4,
+        "post_delay": 1600,
+        "next": ["GiftChoose", "GiftSlotClick", "GiftScroll"],
+        "timeout": 5000
+    },
+    "GiftName": {
+        "recognition": "OCR",
+        "roi": [920, 90, 185, 42],
+        "only_rec": true,
+        "expected": ["^未选择$"],
+        "threshold": 0.9
+    },
+    "GiftCloseList": {
+        "recognition": "And",
+        "all_of": ["GiftGrid", "GiftName"],
+        "action": "Click",
+        "target": [846, 170],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["GiftHearts", "GiftCloseList"]
+    },
+    "GiftHearts": {
+        "recognition": "And",
+        "all_of": ["GiftName", "GiftDetail"],
+        "action": "Click",
+        "target": [994, 145],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["GiftGo", "GiftHearts"]
+    },
+    "GiftGo": {
+        "recognition": "And",
+        "all_of": [
+            "GiftName",
+            {
+                "recognition": "OCR",
+                "roi": [1071, 630, 62, 36],
+                "only_rec": true,
+                "expected": ["^送礼$"],
+                "threshold": 0.8
+            },
+            {
+                "recognition": "OCR",
+                "roi": [948, 556, 110, 35],
+                "only_rec": true,
+                "expected": ["^好感故事$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1083, 647],
+        "max_hit": 1,
+        "post_delay": 4200,
+        "next": ["GiftAlready", "GiftSubmit"]
+    },
+    "GiftRecipient": {
+        "recognition": "OCR",
+        "roi": [784, 103, 124, 38],
+        "only_rec": true,
+        "expected": ["^未选择$"],
+        "threshold": 0.9
+    },
+    "GiftPanel": {
+        "recognition": "And",
+        "all_of": [
+            "GiftRecipient",
+            {
+                "recognition": "OCR",
+                "roi": [1102, 458, 90, 31],
+                "only_rec": true,
+                "expected": ["^今日还能送$"],
+                "threshold": 0.8
+            }
+        ]
+    },
+    "GiftAlready": {
+        "focus": { "Node.Action.Succeeded": "今日已有赠送记录，跳过。" },
+        "recognition": "And",
+        "all_of": [
+            "GiftPanel",
+            {
+                "recognition": "OCR",
+                "roi": [1198, 457, 50, 29],
+                "only_rec": true,
+                "expected": ["^[0-4]/5$"],
+                "threshold": 0.9
+            }
+        ],
+        "next": ["GiftBack"]
+    },
+    "GiftSubmit": {
+        "recognition": "And",
+        "all_of": [
+            "GiftPanel",
+            {
+                "recognition": "OCR",
+                "roi": [1198, 457, 50, 29],
+                "only_rec": true,
+                "expected": ["^5/5$"],
+                "threshold": 0.95
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1127, 490, 84, 34],
+                "only_rec": true,
+                "expected": ["^赠送\\s*[×xX]\\s*1$"],
+                "threshold": 0.9
+            },
+            {
+                "recognition": "OCR",
+                "roi": [720, 516, 221, 31],
+                "only_rec": true,
+                "expected": ["好感\\s*\\+"],
+                "threshold": 0.75
+            }
+        ],
+        "action": "Click",
+        "target": [1171, 507],
+        "max_hit": 1,
+        "post_delay": 3500,
+        "next": ["GiftVerified"]
+    },
+    "GiftVerified": {
+        "focus": { "Node.Action.Succeeded": "已赠送一件礼物，剩余 4 次。" },
+        "recognition": "And",
+        "all_of": [
+            "GiftPanel",
+            {
+                "recognition": "OCR",
+                "roi": [1198, 457, 50, 29],
+                "only_rec": true,
+                "expected": ["^4/5$"],
+                "threshold": 0.9
+            }
+        ],
+        "next": ["GiftBack"]
+    },
+    "GiftBack": {
+        "recognition": "And",
+        "all_of": [
+            "GiftRecipient",
+            {
+                "recognition": "OCR",
+                "roi": [120, 111, 63, 37],
+                "only_rec": true,
+                "expected": ["^消息$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [95, 40],
+        "max_hit": 3,
+        "post_delay": 3000,
+        "next": ["GiftReturn", "GiftCloseHearts", "GiftBack"]
+    },
+    "GiftCloseHearts": {
+        "recognition": "And",
+        "all_of": ["GiftGo"],
+        "action": "Click",
+        "target": [95, 40],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["GiftReturn", "GiftCloseHearts"]
+    },
+    "GiftReturn": {
+        "recognition": "And",
+        "all_of": ["GiftName", "GiftDetail"],
+        "action": "Click",
+        "target": [95, 40],
+        "max_hit": 3,
+        "post_delay": 3000,
+        "next": ["ZeroHome", "GiftReturn"]
+    }
+}
