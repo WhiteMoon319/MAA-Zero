@@ -10,6 +10,7 @@ on:
       - ".github/workflows/install.yml"
       - "Android/**"
       - "assets/**"
+      - "controller/**"
       - "**.py"
   pull_request:
     branches:
@@ -18,6 +19,7 @@ on:
       - ".github/workflows/install.yml"
       - "Android/**"
       - "assets/**"
+      - "controller/**"
       - "**.py"
   workflow_dispatch:
 
@@ -62,12 +64,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # 所有构建都使用最新发布的版本，包括预发布版。
+          # Windows x64 原生控制器使用验证过的组合，其他平台沿用上游最新版本。
           latest_release() {
             gh api "repos/$1/releases" | jq -er 'first(.[] | select(.draft == false) | .tag_name)'
           }
           maafw=$(latest_release MaaXYZ/MaaFramework)
-          mxu=$(latest_release MistEO/MXU)
+          mxu=$(latest_release MaaXYZ/MXU)
           echo "maafw_version=$maafw" | tee -a "$GITHUB_OUTPUT"
           echo "mxu_version=$mxu" | tee -a "$GITHUB_OUTPUT"
     outputs:
@@ -77,8 +79,20 @@ jobs:
       is_release: ${{ steps.set_tag.outputs.is_release }}
       is_prerelease: ${{ steps.set_tag.outputs.is_prerelease }}
 
+  mumu-controller:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked --manifest-path controller/Cargo.toml
+      - run: cargo build --locked --release --manifest-path controller/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zero-mumu-plugin
+          path: controller/target/release/zero_mumu.dll
+          if-no-files-found: error
+
   install:
-    needs: meta
+    needs: [meta, mumu-controller]
     runs-on: ubuntu-24.04
     strategy:
       matrix:
@@ -91,19 +105,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: git submodule update --init assets/MaaCommonAssets
+      - uses: actions/download-artifact@v4
+        if: matrix.os == 'win' && matrix.arch == 'x86_64'
+        with:
+          name: zero-mumu-plugin
+          path: controller/target/release
 
       - name: Download MaaFramework and MXU
         env:
           GH_TOKEN: ${{ github.token }}
-          MAAFW_TAG: ${{ needs.meta.outputs.maafw_version }}
-          MXU_TAG: ${{ needs.meta.outputs.mxu_version }}
+          MAAFW_TAG: ${{ matrix.os == 'win' && matrix.arch == 'x86_64' && 'v6.0.0' || needs.meta.outputs.maafw_version }}
+          MXU_TAG: ${{ matrix.os == 'win' && matrix.arch == 'x86_64' && 'v2.13.1' || needs.meta.outputs.mxu_version }}
         run: |
           gh release download "$MAAFW_TAG" -R MaaXYZ/MaaFramework -p "MAA-$PLATFORM-*.zip"
           unzip -q MAA-*.zip "bin/*" "share/MaaAgentBinary/*" -d deps
-          gh release download "$MXU_TAG" -R MistEO/MXU -p "MXU-$PLATFORM-*"
+          gh release download "$MXU_TAG" -R MaaXYZ/MXU -p "MXU-$PLATFORM-*"
           mkdir install
           case "${{ matrix.os }}" in
-            win)   unzip -q MXU-*.zip mxu.exe -d install ;;
+            win)   unzip -q MXU-*.zip mxu.exe -d install
+                   unzip -p MXU-*.zip LICENSE > install/MXU-LICENSE ;;
             macos) tar -xzf MXU-*.tar.gz -C install ./mxu.app ;;
             linux) tar -xzf MXU-*.tar.gz -C install ./mxu ;;
           esac
@@ -113,12 +133,12 @@ jobs:
           python -m pip install -r tools/requirements.txt
           python tools/install.py "$TAG" "${{ matrix.os }}" "${{ matrix.arch }}"
           cd install
-          zip -qry "../MaaXXX-$PLATFORM-$TAG.zip" .
+          zip -qry "../MaaZero-$PLATFORM-$TAG.zip" .
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MaaXXX-${{ env.PLATFORM }}
-          path: MaaXXX-*.zip
+          name: MaaZero-${{ env.PLATFORM }}
+          path: MaaZero-*.zip
           if-no-files-found: error
           compression-level: 0
 
@@ -195,12 +215,12 @@ jobs:
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$apksigner" sign --ks "$KEYSTORE_PATH" --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
-            --out "MaaXXX-android-${{ matrix.arch }}-$TAG.apk" app/build/outputs/apk/release/*.apk
+            --out "MaaZero-android-${{ matrix.arch }}-$TAG.apk" app/build/outputs/apk/release/*.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MaaXXX-android-${{ matrix.arch }}
-          path: Android/MaaFwApp/MaaXXX-*.apk
+          name: MaaZero-android-${{ matrix.arch }}
+          path: Android/MaaFwApp/MaaZero-*.apk
           if-no-files-found: error
           compression-level: 0
 
@@ -238,6 +258,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: assets
+          pattern: MaaZero-*
           merge-multiple: true
 
       - uses: softprops/action-gh-release@v2

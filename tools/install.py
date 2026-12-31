@@ -1,7 +1,10 @@
 from pathlib import Path
 
+import hashlib
 import shutil
 import sys
+import zipfile
+from importlib.metadata import distribution
 
 try:
     import jsonc
@@ -27,6 +30,31 @@ if sys.argv.__len__() < 4:
 
 os_name = sys.argv[2]
 arch = sys.argv[3]
+native_mumu = os_name == "win" and arch == "x86_64"
+portable = len(sys.argv) == 5
+if portable:
+    install_path = working_dir / "build" / "MaaZero-win-x86_64"
+
+
+def install_local_windows(archive):
+    if not native_mumu or sys.platform != "win32":
+        raise ValueError("本地 MXU 构建仅支持 Windows x64")
+    with open(archive, "rb") as f:
+        digest = hashlib.file_digest(f, "sha256").hexdigest()
+    if digest != "c407c2336f4cab44cf0c681a0d99ef6dc2fc3b80cabb6c98a4b01f8f369bc980":
+        raise ValueError("请使用官方 MXU-win-x86_64-v2.13.1.zip")
+    fw = distribution("MaaFw")
+    if fw.version.lstrip("v") != "6.0.0" or not fw.locate_file("maa/bin/MaaFramework.dll").is_file():
+        raise ValueError("请安装 Windows 版 MaaFw 6.0.0")
+    with zipfile.ZipFile(archive) as z:
+        z.extract("mxu.exe", install_path)
+        (install_path / "MXU-LICENSE").write_bytes(z.read("LICENSE"))
+    runtime = install_path / "maafw"
+    shutil.copytree(fw.locate_file("maa/bin"), runtime, dirs_exist_ok=True)
+    shutil.copytree(distribution("MaaAgentBinary").locate_file("MaaAgentBinary"),
+                    runtime / "MaaAgentBinary", dirs_exist_ok=True)
+    license_path = next(f for f in fw.files if str(f).endswith("/licenses/LICENSE.md"))
+    shutil.copy2(fw.locate_file(license_path), runtime / "LICENSE.md")
 
 
 def install_deps():
@@ -66,12 +94,30 @@ def install_resource():
         interface = jsonc.load(f)
 
     interface["version"] = version
+    if native_mumu:
+        plugin = working_dir / "controller" / "target" / "release" / "zero_mumu.dll"
+        if not plugin.is_file():
+            raise FileNotFoundError("请先执行 cargo build --manifest-path controller/Cargo.toml --release --locked")
+        folder = install_path / "controllers"
+        folder.mkdir(exist_ok=True)
+        shutil.copy2(plugin, folder)
+        interface["controller"].insert(0, {
+            "name": "MuMu 多屏",
+            "type": "Custom",
+            "platforms": ["windows"],
+            "display_short_side": 720,
+            "custom": {"library": "controllers/zero_mumu.dll", "config": {"serial": "127.0.0.1:16384"}},
+        })
+        interface["welcome"] = "请使用 16:9 横屏。选择「MuMu 多屏」后连接配置的本机 ADB 端口。只勾选需要的任务，统一领奖放最后。"
 
     with open(install_path / "interface.json", "w", encoding="utf-8") as f:
         jsonc.dump(interface, f, ensure_ascii=False, indent=4)
 
 
 def install_chores():
+    if os_name == "win" and not portable:
+        for filename in ("Maa Zero.cmd", "run_zero.py", "zero_settings.py", "zero_queue.py", "requirements.txt"):
+            shutil.copy2(working_dir / filename, install_path)
     shutil.copy2(
         working_dir / "README.md",
         install_path,
@@ -91,10 +137,23 @@ def install_agent():
 
 
 if __name__ == "__main__":
-    if os_name != "android":
+    if portable:
+        install_local_windows(sys.argv[4])
+    elif os_name != "android":
         install_deps()
     install_resource()
     install_chores()
-    install_agent()
+    if not portable:
+        install_agent()
+    if portable:
+        archive = install_path.with_suffix(".zip")
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=5) as z:
+            for name in ("mxu.exe", "interface.json", "LICENSE", "MXU-LICENSE", "README.md",
+                         "controllers", "resource", "maafw"):
+                item = install_path / name
+                for f in sorted(item.rglob("*")) if item.is_dir() else [item]:
+                    if f.is_file():
+                        z.write(f, f.relative_to(install_path.parent))
+        print(f"Portable archive: {archive}")
 
     print(f"Install to {install_path} successfully.")
