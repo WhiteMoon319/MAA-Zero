@@ -1,12 +1,19 @@
-# Maa Zero
+<p align="center"><img src="assets/MaaZero.png" width="108" height="108" alt="Maa Zero 航标"></p>
+<h1 align="center">Maa Zero</h1>
+<p align="center">《赤潮：零纪元》日常助手</p>
+<p align="center">
+  <a href="https://github.com/WhiteMoon319/MAA-Zero/releases">版本下载</a> ·
+  <a href="https://github.com/WhiteMoon319/MAA-Zero/issues/new/choose">反馈问题</a> ·
+  <a href="https://github.com/WhiteMoon319/MAA-Zero/blob/main/docs/zh_cn/develop/how_to_develop.md">参与开发</a>
+</p>
 
-基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 的《赤潮：零纪元》日常助手。游戏操作维护在 PI v2 和 JSON Pipeline 中。Windows x64 版可通过 [MXU](https://github.com/MaaXYZ/MXU) 和 Rust 多屏控制器直接运行。源码另提供 Python 队列窗口和命令行。
+按需勾选送礼、商店免费礼遇和作战，最后统一领取每日航务奖励。Windows x64 版使用 [MXU](https://github.com/MaaXYZ/MXU)、[MaaFramework](https://github.com/MaaXYZ/MaaFramework) 和 Rust 多屏控制器，源码另提供 Python 队列窗口和命令行。
 
 ## Windows x64 免 Python 版
 
-1. 解压整个文件夹，保留 `mxu.exe`、`controllers`、`maafw`、`resource` 和 `interface.json` 的相对位置。电脑需有 WebView2 和已加入 PATH 的 Android 平台工具。
+1. 解压整个文件夹，保留 `Maa Zero.exe`、`MaaZero.png`、`controllers`、`maafw`、`resource` 和 `interface.json` 的相对位置。电脑需有 WebView2 和已加入 PATH 的 Android 平台工具。
 2. 在 MuMu 内完成游戏首次登录和资源下载。使用 16:9 横屏，默认端口为 `127.0.0.1:16384`。其他 MuMu 实例请将包内 `interface.json` 的 `custom.config.serial` 改为对应的本机回环地址。
-3. 双击 `mxu.exe`。MXU 2.13.1 在 Windows 启动时会请求管理员权限，取消后可用普通权限继续。选择「MuMu 多屏」。该控制器只连接配置的本机实例，游戏没有在前台时请勾选启动任务。
+3. 双击 `Maa Zero.exe`。MXU 2.13.1 在 Windows 启动时会请求管理员权限，取消后可用普通权限继续。选择「MuMu 多屏」。该控制器只连接配置的本机实例，游戏没有在前台时请勾选启动任务。
 4. 初始队列为空。在添加任务面板应用「日常队列」或「悬赏 3 次与清障 2 次」，逐项勾选。送礼另需打开「是否赠送」并选择角色。两组作战最多消耗 150 精神力。预设中的任务均默认关闭，MXU 会保存你之后的勾选和排序，运行前请复核。
 5. MXU 按队列顺序执行。手动编辑时请将启动放最前、领奖放最后。仅选关后还要继续领奖时，开启「等待回首页」，选关后手动返回首页即可继续。等待期间只识别首页，最长 15 分钟。
 
