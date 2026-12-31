@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Maa Zero</title>
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#164059"/>
+      <stop offset="1" stop-color="#08192d"/>
+    </linearGradient>
+    <linearGradient id="foam" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#f1fffb"/>
+      <stop offset="1" stop-color="#64e2db"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="55" fill="url(#sea)"/>
+  <g transform="rotate(24 128 128)">
+    <rect x="73" y="46" width="110" height="164" rx="55" fill="none" stroke="url(#foam)" stroke-width="29"/>
+  </g>
+  <path d="M24 191 115 106 232 65 141 150Z" fill="#f4fffc" stroke="#0f2b40" stroke-width="13" stroke-linejoin="round" paint-order="stroke"/>
+  <path d="M115 106 232 65 141 150Z" fill="#ff625c"/>
+  <circle cx="128" cy="128" r="10" fill="#102b40"/>
+  <path d="M55 35Q58 54 76 57Q58 60 55 79Q52 60 34 57Q52 54 55 35Z" fill="#87f4df"/>
+</svg>

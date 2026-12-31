@@ -122,7 +122,7 @@ jobs:
           gh release download "$MXU_TAG" -R MaaXYZ/MXU -p "MXU-$PLATFORM-*"
           mkdir install
           case "${{ matrix.os }}" in
-            win)   unzip -q MXU-*.zip mxu.exe -d install
+            win)   unzip -p MXU-*.zip mxu.exe > "install/Maa Zero.exe"
                    unzip -p MXU-*.zip LICENSE > install/MXU-LICENSE ;;
             macos) tar -xzf MXU-*.tar.gz -C install ./mxu.app ;;
             linux) tar -xzf MXU-*.tar.gz -C install ./mxu ;;
@@ -263,6 +263,7 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
+          name: Maa Zero ${{ needs.meta.outputs.tag }}
           files: assets/*
           tag_name: ${{ needs.meta.outputs.tag }}
           body: ${{ needs.changelog.outputs.release_body }}
@@ -274,7 +275,6 @@ jobs:
         # https://mirrorchyan.com/
       - name: Trigger MirrorChyanUploading
         if: false
-        # if: ${{ github.repository_owner == 'MaaXYZ' }}
         shell: bash
         run: |
           gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan_release.yml -f tag=${{ needs.meta.outputs.tag }}

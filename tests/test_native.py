@@ -1,7 +1,19 @@
 import sys
 import unittest
 
-from zero_queue import INTERFACE, ROOT, Task
+from zero_queue import ASSETS, INTERFACE, ROOT, Task
+
+
+class BrandingTests(unittest.TestCase):
+    def test_project_identity(self):
+        self.assertEqual(INTERFACE["name"], "Maa Zero")
+        self.assertEqual(INTERFACE["github"], "https://github.com/WhiteMoon319/MAA-Zero")
+        self.assertIn(INTERFACE["github"] + "/issues", INTERFACE["contact"])
+        self.assertIn(INTERFACE["name"], INTERFACE["welcome"])
+        icon = (ASSETS / INTERFACE["icon"]).read_bytes()
+        self.assertEqual(icon[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(int.from_bytes(icon[16:20], "big"), 256)
+        self.assertEqual(icon[16:20], icon[20:24])
 
 
 class PresetTests(unittest.TestCase):

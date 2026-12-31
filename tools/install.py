@@ -19,6 +19,8 @@ from configure import configure_ocr_model
 
 
 working_dir = Path(__file__).parent.parent.resolve()
+windows_exe = "Maa Zero.exe"
+icon = "MaaZero.png"
 install_path = working_dir / Path("install")
 version = len(sys.argv) > 1 and sys.argv[1] or "v0.0.1"
 
@@ -46,8 +48,10 @@ def install_local_windows(archive):
     fw = distribution("MaaFw")
     if fw.version.lstrip("v") != "6.0.0" or not fw.locate_file("maa/bin/MaaFramework.dll").is_file():
         raise ValueError("请安装 Windows 版 MaaFw 6.0.0")
+    install_path.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(archive) as z:
-        z.extract("mxu.exe", install_path)
+        with z.open("mxu.exe") as src, (install_path / windows_exe).open("wb") as dst:
+            shutil.copyfileobj(src, dst)
         (install_path / "MXU-LICENSE").write_bytes(z.read("LICENSE"))
     runtime = install_path / "maafw"
     shutil.copytree(fw.locate_file("maa/bin"), runtime, dirs_exist_ok=True)
@@ -94,6 +98,7 @@ def install_resource():
         interface = jsonc.load(f)
 
     interface["version"] = version
+    shutil.copy2(working_dir / "assets" / icon, install_path)
     if native_mumu:
         plugin = working_dir / "controller" / "target" / "release" / "zero_mumu.dll"
         if not plugin.is_file():
@@ -108,7 +113,6 @@ def install_resource():
             "display_short_side": 720,
             "custom": {"library": "controllers/zero_mumu.dll", "config": {"serial": "127.0.0.1:16384"}},
         })
-        interface["welcome"] = "请使用 16:9 横屏。选择「MuMu 多屏」后连接配置的本机 ADB 端口。只勾选需要的任务，统一领奖放最后。"
 
     with open(install_path / "interface.json", "w", encoding="utf-8") as f:
         jsonc.dump(interface, f, ensure_ascii=False, indent=4)
@@ -118,10 +122,8 @@ def install_chores():
     if os_name == "win" and not portable:
         for filename in ("Maa Zero.cmd", "run_zero.py", "zero_settings.py", "zero_queue.py", "requirements.txt"):
             shutil.copy2(working_dir / filename, install_path)
-    shutil.copy2(
-        working_dir / "README.md",
-        install_path,
-    )
+    readme = (working_dir / "README.md").read_text(encoding="utf-8")
+    (install_path / "README.md").write_text(readme.replace(f"assets/{icon}", icon), encoding="utf-8")
     shutil.copy2(
         working_dir / "LICENSE",
         install_path,
@@ -148,7 +150,7 @@ if __name__ == "__main__":
     if portable:
         archive = install_path.with_suffix(".zip")
         with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=5) as z:
-            for name in ("mxu.exe", "interface.json", "LICENSE", "MXU-LICENSE", "README.md",
+            for name in (windows_exe, icon, "interface.json", "LICENSE", "MXU-LICENSE", "README.md",
                          "controllers", "resource", "maafw"):
                 item = install_path / name
                 for f in sorted(item.rglob("*")) if item.is_dir() else [item]:

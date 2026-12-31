@@ -1,10 +1,13 @@
 {
     "interface_version": 2,
     "name": "Maa Zero",
+    "icon": "MaaZero.png",
+    "github": "https://github.com/WhiteMoon319/MAA-Zero",
     "version": "0.3.1",
-    "description": "《赤潮：零纪元》日常助手",
+    "description": "《赤潮：零纪元》日常助手。按需安排角色送礼、免费礼遇和连续作战，最后统一领取每日航务奖励。\n\n基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 开发。",
+    "contact": "[项目主页](https://github.com/WhiteMoon319/MAA-Zero) · [使用说明](https://github.com/WhiteMoon319/MAA-Zero#readme) · [反馈问题](https://github.com/WhiteMoon319/MAA-Zero/issues/new/choose)",
     "license": "MIT",
-    "welcome": "请使用 16:9 横屏并提前登录。MuMu 多屏模式请使用项目中的 Maa Zero.cmd 或 run_zero.py。",
+    "welcome": "## 欢迎使用 Maa Zero\n\n请先登录《赤潮：零纪元》，使用 16:9 横屏。Windows x64 版使用 MuMu 时请选择「MuMu 多屏」，默认连接 `127.0.0.1:16384`。\n\n在「添加任务」中选择「日常队列」，只勾选需要的任务。启动放在最前，统一领奖放在最后。\n\n送礼需指定角色。自动作战使用当前编队，每局消耗 30 精神力，不补充。",
     "controller": [
         {
             "name": "安卓端",

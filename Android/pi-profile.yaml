@@ -1,5 +1,11 @@
 assets: ../install
+include:
+  - interface.json
+  - MaaZero.png
+  - resource/**
+  - LICENSE
 
 app:
   id: maazero
   label: Maa Zero
+  icon: ../assets/MaaZero.png

@@ -7,7 +7,7 @@ from tkinter import messagebox, simpledialog, ttk
 
 from run_zero import Cancelled, run
 from zero_queue import (
-    FIGHT_STAGES, INTERFACE, PINNED, ROOT, TASK_NAMES, Task, cases, compile_rows,
+    ASSETS, FIGHT_STAGES, INTERFACE, PINNED, ROOT, TASK_NAMES, Task, cases, compile_rows,
     load_profiles, move_row, normalize, save_profiles, select_rows,
 )
 
@@ -62,14 +62,18 @@ class ZeroWindow:
         self.states = {}
         self.inputs = []
         self.buttons = {}
-        window.title("Maa Zero · 任务队列")
+        window.title(f"{INTERFACE['name']} · 任务队列")
+        icon = tk.PhotoImage(master=window, file=str(ASSETS / INTERFACE["icon"]))
+        window.iconphoto(True, icon)
+        self.logo = icon.subsample(8)
         configure_style(window)
         window.minsize(950, 650)
         window.geometry("1010x720")
         window.protocol("WM_DELETE_WINDOW", self.close)
         head = tk.Frame(window, bg=INK, padx=19, pady=12)
         head.pack(fill="x")
-        tk.Label(head, text="MAA  ZERO", font=("Segoe UI", 16, "bold"), fg=PAPER, bg=INK).pack(side="left")
+        tk.Label(head, image=self.logo, bg=INK).pack(side="left", padx=(0, 9))
+        tk.Label(head, text=INTERFACE["name"], font=("Segoe UI", 16, "bold"), fg=PAPER, bg=INK).pack(side="left")
         tk.Label(head, text="赤潮 · 零纪元", fg="#acccd5", bg=INK).pack(side="left", padx=15)
         address = ttk.Entry(head, textvariable=self.serial, width=20)
         address.pack(side="right")
