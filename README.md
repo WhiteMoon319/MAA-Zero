@@ -79,10 +79,11 @@ adb connect 127.0.0.1:16384
 
 ## 本地构建 Windows x64 免 Python 版
 
-构建机使用上述 Python 环境、Rust MSVC 工具链和 Visual Studio C++ 生成工具。下载 [MXU v2.13.1 官方压缩包](https://github.com/MaaXYZ/MXU/releases/download/v2.13.1/MXU-win-x86_64-v2.13.1.zip) 后执行以下命令。脚本校验压缩包 SHA-256，使用 MaaFw 6.0.0 包中的原生 DLL，输出到 `build/MaaZero-win-x86_64.zip`。
+构建机使用上述 Python 环境、Node.js 22 或更新版本、Rust MSVC 工具链和 Visual Studio C++ 生成工具。下载 [MXU v2.13.1 官方压缩包](https://github.com/MaaXYZ/MXU/releases/download/v2.13.1/MXU-win-x86_64-v2.13.1.zip) 后执行以下命令。脚本校验压缩包 SHA-256，将 Maa Zero 图标嵌入 EXE，使用 MaaFw 6.0.0 包中的原生 DLL，输出到 `build/MaaZero-win-x86_64.zip`。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r tools/requirements.txt
+npm ci --ignore-scripts
 cargo test --locked --manifest-path controller/Cargo.toml
 cargo build --release --locked --manifest-path controller/Cargo.toml
 .\.venv\Scripts\python.exe tools/install.py v0.3.1 win x86_64 .\MXU-win-x86_64-v2.13.1.zip

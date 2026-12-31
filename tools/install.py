@@ -2,9 +2,11 @@ from pathlib import Path
 
 import hashlib
 import shutil
+import subprocess
 import sys
 import zipfile
 from importlib.metadata import distribution
+from tempfile import TemporaryDirectory
 
 try:
     import jsonc
@@ -38,6 +40,13 @@ if portable:
     install_path = working_dir / "build" / "MaaZero-win-x86_64"
 
 
+def install_windows_exe(source):
+    with TemporaryDirectory(dir=install_path) as temp:
+        branded = Path(temp) / windows_exe
+        subprocess.run(["node", working_dir / "tools/embed_windows_icon.mjs", source, branded], check=True)
+        branded.replace(install_path / windows_exe)
+
+
 def install_local_windows(archive):
     if not native_mumu or sys.platform != "win32":
         raise ValueError("本地 MXU 构建仅支持 Windows x64")
@@ -49,9 +58,8 @@ def install_local_windows(archive):
     if fw.version.lstrip("v") != "6.0.0" or not fw.locate_file("maa/bin/MaaFramework.dll").is_file():
         raise ValueError("请安装 Windows 版 MaaFw 6.0.0")
     install_path.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(archive) as z:
-        with z.open("mxu.exe") as src, (install_path / windows_exe).open("wb") as dst:
-            shutil.copyfileobj(src, dst)
+    with zipfile.ZipFile(archive) as z, TemporaryDirectory() as temp:
+        install_windows_exe(z.extract("mxu.exe", temp))
         (install_path / "MXU-LICENSE").write_bytes(z.read("LICENSE"))
     runtime = install_path / "maafw"
     shutil.copytree(fw.locate_file("maa/bin"), runtime, dirs_exist_ok=True)
@@ -143,6 +151,8 @@ if __name__ == "__main__":
         install_local_windows(sys.argv[4])
     elif os_name != "android":
         install_deps()
+        if os_name == "win":
+            install_windows_exe(install_path / windows_exe)
     install_resource()
     install_chores()
     if not portable:

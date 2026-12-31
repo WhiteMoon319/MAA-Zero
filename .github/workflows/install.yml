@@ -8,6 +8,8 @@ on:
       - "**"
     paths:
       - ".github/workflows/install.yml"
+      - "tools/embed_windows_icon.mjs"
+      - "package*.json"
       - "Android/**"
       - "assets/**"
       - "controller/**"
@@ -17,6 +19,8 @@ on:
       - "**"
     paths:
       - ".github/workflows/install.yml"
+      - "tools/embed_windows_icon.mjs"
+      - "package*.json"
       - "Android/**"
       - "assets/**"
       - "controller/**"
@@ -127,6 +131,13 @@ jobs:
             macos) tar -xzf MXU-*.tar.gz -C install ./mxu.app ;;
             linux) tar -xzf MXU-*.tar.gz -C install ./mxu ;;
           esac
+
+      - uses: actions/setup-node@v4
+        if: matrix.os == 'win'
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+        if: matrix.os == 'win'
 
       - name: Install
         run: |
