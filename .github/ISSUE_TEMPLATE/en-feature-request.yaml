@@ -1,5 +1,5 @@
-name: Feature Request (in English)
-description: New features, suggestions, etc.
+name: Maa Zero feature request
+description: Suggest a new game task, battle option or queue improvement.
 labels: ["enhancement"]
 body:
   - type: checkboxes

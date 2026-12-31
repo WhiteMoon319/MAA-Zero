@@ -1,5 +1,5 @@
-name: 需求建议（使用中文）
-description: 新功能、建议等
+name: Maa Zero 功能建议
+description: 建议新增游戏任务、作战选项或改进队列体验
 labels: ["enhancement"]
 body:
   - type: checkboxes

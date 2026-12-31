@@ -1,10 +1,11 @@
-name: Others (in English)
-description: Ask a question rather than a bug report or feature request.
+name: Maa Zero question
+description: Ask about installation, emulator connections or task settings.
 labels: ["question"]
 body:
   - type: textarea
     id: describe
     attributes:
-      label: The problems you have encountered?
+      label: What would you like to know about Maa Zero?
+      description: Include your version and environment. Redact user IDs, account details and keys.
     validations:
-      required: false
+      required: true

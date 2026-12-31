@@ -1,12 +1,10 @@
 [remote.github]
-owner = "MaaXYZ"
-repo = "MaaPracticeBoilerplate"
-#自用时换成自己的仓库owner和repo
-#注意，本地git user需与github一致才能实现成功@
+owner = "WhiteMoon319"
+repo = "MAA-Zero"
 [changelog]
 # 标题
 header = """
-# 更新日志
+# Maa Zero 更新日志
 """
 
 body = """
@@ -86,6 +84,7 @@ commit_parsers = [
     { message = "^chore\\(deps\\)", group = "📦 依赖更新" },
     { message = "^chore", group = "<!-- 8 -->🔧 日常维护" },
     { message = "^ci", group = "<!-- 7 -->⚙️ 持续集成" },
+    { message = "^build", group = "<!-- 7 -->📦 构建与打包" },
     { body = ".*security", group = "<!-- 9 -->🔒 安全" },
     { message = "^revert", group = "<!-- 10 -->◀️ 撤销" },
 ]

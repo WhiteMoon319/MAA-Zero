@@ -1,33 +1,14 @@
-name: Sync JSON Schema Files from MaaFramework
+name: Maa Zero · 手动同步 MaaFramework Schema
 
 on:
-  schedule:
-    - cron: '10 0 * * *'  # UTC 00:10 每天运行
-  
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  check-repository:
-    runs-on: ubuntu-24.04
-    outputs:
-      should_run: ${{ steps.check.outputs.should_run }}
-    steps:
-      - id: check
-        run: |
-          if [[ "${{ github.repository }}" == "MaaXYZ/MaaPracticeBoilerplate" ]]; then
-            echo "Repository is MaaXYZ/MaaPracticeBoilerplate, proceeding with sync"
-            echo "should_run=true" >> $GITHUB_OUTPUT
-          else
-            echo "Repository is not MaaXYZ/MaaPracticeBoilerplate, skipping sync"
-            echo "should_run=false" >> $GITHUB_OUTPUT
-          fi
-
   sync-schema-files:
-    needs: check-repository
-    if: needs.check-repository.outputs.should_run == 'true'
+    if: github.repository == 'WhiteMoon319/MAA-Zero'
     runs-on: ubuntu-24.04
 
     steps:
@@ -123,7 +104,7 @@ jobs:
             # 去除末尾空格
             changed_files=$(echo "$changed_files" | xargs)
 
-            git commit -m "chore: update $changed_files schema files from MaaFramework" -m "Triggered by ${{github.sha}}" -m "[skip changelog]"
+            git commit -m "chore(schema): 同步 MaaFramework 的 ${changed_files}配置规范" -m "Triggered by ${{github.sha}}" -m "[skip changelog]"
             git pull origin $(git rev-parse --abbrev-ref HEAD) --unshallow --rebase
             git push
             echo "have_commits=True" >> $GITHUB_OUTPUT

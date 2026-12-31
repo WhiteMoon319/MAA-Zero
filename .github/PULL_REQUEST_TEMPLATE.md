@@ -1,4 +1,4 @@
-# Pull Request
+# Maa Zero Pull Request
 
 提交前请阅读 [PR 规范](../docs/zh_cn/develop/pull_request_guidelines.md)。
 

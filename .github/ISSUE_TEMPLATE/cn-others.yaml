@@ -1,10 +1,11 @@
-name: 其他议题（使用中文）
-description: 提出问题，而不是 Bug 反馈或需求建议
+name: Maa Zero 使用咨询
+description: 询问安装、连接模拟器或配置任务等问题
 labels: ["question"]
 body:
   - type: textarea
     id: describe
     attributes:
-      label: 说说你遇到的问题？
+      label: 使用 Maa Zero 时遇到了什么问题？
+      description: 请注明使用版本和运行环境，上传前请遮住 UID、账号和密钥。
     validations:
-      required: false
+      required: true
