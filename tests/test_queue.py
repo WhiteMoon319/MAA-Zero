@@ -51,6 +51,26 @@ class QueueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compile_rows(self.rows, [2])
 
+    def test_journal_is_opt_in_and_award_stays_last(self):
+        rows = cli_rows(["award", "journal", "start"], "未选择", "未选择", None, False)
+        self.assertEqual([row.entry for row in rows], ["ZeroStart", "Journal", "Award"])
+        rows[1].enabled = False
+        self.assertEqual(compile_rows(rows, select_rows(rows)), [("ZeroStart", {}), ("Award", {})])
+        rows[1].enabled = True
+        self.dispatch(rows[1:], [result("Journal", "JournalDone", "ZeroHome"),
+                                 result("Award", "ZeroHome")])
+        self.status.assert_any_call(0, "已跳过")
+
+    def test_mainline_budget_is_independent_of_trial_rounds(self):
+        for token, limit in [("main", 1), ("main:9", 9), ("main:all", 4294967295)]:
+            row, = cli_rows([token], "未选择", "未选择", None, False)
+            self.assertEqual(row.compile(), ("Mainline", {"MainCurrent": {"max_hit": limit}}))
+        for count in ("0", "-1", "100", "3.0", "abc", ""):
+            with self.assertRaises(ValueError):
+                Task("Mainline", stages=count).compile()
+        with self.assertRaises(ValueError):
+            Task("Mainline", advance="").compile()
+
     def test_empty_never_connects(self):
         with patch("run_zero.Toolkit.init_option") as init:
             run(None, None, [])

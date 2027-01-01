@@ -1,10 +1,14 @@
 {
     "Award": {
-        "anchor": { "DailyTarget": "DailyCheck" },
+        "anchor": {
+            "DailyTarget": "DailyCheck"
+        },
         "next": ["DailyOpen"]
     },
     "Inspect": {
-        "anchor": { "DailyTarget": "InspectTop" },
+        "anchor": {
+            "DailyTarget": "InspectTop"
+        },
         "next": ["DailyOpen"]
     },
     "DailyOpen": {
@@ -62,15 +66,16 @@
     "DailyCheck": {
         "recognition": "And",
         "all_of": ["DailyPage"],
-        "next": ["DailyClaim", "DailyFinished", "DailyPending"],
+        "next": ["DailyClaim", "DailyClaim2", "DailyClaim3", "DailyScanBottom"],
         "timeout": 12000
     },
     "DailyClaim": {
         "recognition": "And",
         "all_of": [
+            "DailyPage",
             {
                 "recognition": "ColorMatch",
-                "roi": [1069, 175, 121, 32],
+                "roi": [1069, 176, 121, 32],
                 "lower": [185, 40, 30],
                 "upper": [255, 115, 110],
                 "count": 2000,
@@ -78,21 +83,22 @@
             },
             {
                 "recognition": "OCR",
-                "roi": [1097, 174, 65, 38],
+                "roi": [1097, 173, 65, 38],
                 "only_rec": true,
                 "expected": ["^领取$"],
                 "threshold": 0.85
-            },
-            "DailyPage"
+            }
         ],
         "action": "Click",
-        "target": [1110, 182, 38, 22],
+        "target": [1129, 192],
         "max_hit": 6,
         "post_delay": 1600,
         "next": ["DailyDismiss"]
     },
     "DailyDismiss": {
-        "focus": { "Node.Action.Succeeded": "已确认获得物资。" },
+        "focus": {
+            "Node.Action.Succeeded": "已确认获得物资。"
+        },
         "recognition": "And",
         "all_of": [
             {
@@ -113,16 +119,22 @@
         "action": "Click",
         "target": [612, 653, 56, 22],
         "post_delay": 1400,
-        "next": ["DailyCheck"]
+        "next": ["DailyResetList"]
     },
     "DailyFinished": {
-        "recognition": "ColorMatch",
-        "roi": [152, 202, 16, 16],
-        "lower": [203, 153, 0],
-        "upper": [255, 235, 125],
-        "count": 30,
-        "connected": false,
-        "inverse": true,
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            {
+                "recognition": "ColorMatch",
+                "roi": [152, 202, 16, 16],
+                "lower": [203, 153, 0],
+                "upper": [255, 235, 125],
+                "count": 30,
+                "connected": false,
+                "inverse": true
+            }
+        ],
         "next": ["DailyScore", "DailyBack"]
     },
     "DailyPending": {
@@ -152,5 +164,155 @@
         "post_delay": 3200,
         "max_hit": 2,
         "next": ["ZeroHome", "DailyBack"]
+    },
+    "DailyScanBottom": {
+        "recognition": "And",
+        "all_of": ["DailyPage"],
+        "action": "Swipe",
+        "begin": [570, 470],
+        "end": [570, 168],
+        "duration": 650,
+        "post_delay": 1500,
+        "next": ["DailyClaim4", "DailyClaim5", "DailyClaim6", "DailyFinished", "DailyPending"]
+    },
+    "DailyResetList": {
+        "recognition": "And",
+        "all_of": ["DailyPage"],
+        "action": "Swipe",
+        "begin": [570, 168],
+        "end": [570, 470],
+        "duration": 650,
+        "post_delay": 1500,
+        "next": ["DailyCheck"]
+    },
+    "DailyClaim2": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            {
+                "recognition": "ColorMatch",
+                "roi": [1069, 290, 121, 32],
+                "lower": [185, 40, 30],
+                "upper": [255, 115, 110],
+                "count": 2000,
+                "connected": false
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1097, 287, 65, 38],
+                "only_rec": true,
+                "expected": ["^领取$"],
+                "threshold": 0.85
+            }
+        ],
+        "action": "Click",
+        "target": [1129, 306],
+        "max_hit": 6,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyClaim3": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            {
+                "recognition": "ColorMatch",
+                "roi": [1069, 403, 121, 32],
+                "lower": [185, 40, 30],
+                "upper": [255, 115, 110],
+                "count": 2000,
+                "connected": false
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1097, 400, 65, 38],
+                "only_rec": true,
+                "expected": ["^领取$"],
+                "threshold": 0.85
+            }
+        ],
+        "action": "Click",
+        "target": [1129, 419],
+        "max_hit": 6,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyClaim4": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            {
+                "recognition": "ColorMatch",
+                "roi": [1069, 222, 121, 32],
+                "lower": [185, 40, 30],
+                "upper": [255, 115, 110],
+                "count": 2000,
+                "connected": false
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1097, 219, 65, 38],
+                "only_rec": true,
+                "expected": ["^领取$"],
+                "threshold": 0.85
+            }
+        ],
+        "action": "Click",
+        "target": [1129, 238],
+        "max_hit": 6,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyClaim5": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            {
+                "recognition": "ColorMatch",
+                "roi": [1069, 336, 121, 32],
+                "lower": [185, 40, 30],
+                "upper": [255, 115, 110],
+                "count": 2000,
+                "connected": false
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1097, 333, 65, 38],
+                "only_rec": true,
+                "expected": ["^领取$"],
+                "threshold": 0.85
+            }
+        ],
+        "action": "Click",
+        "target": [1129, 352],
+        "max_hit": 6,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyClaim6": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            {
+                "recognition": "ColorMatch",
+                "roi": [1069, 450, 121, 32],
+                "lower": [185, 40, 30],
+                "upper": [255, 115, 110],
+                "count": 2000,
+                "connected": false
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1097, 447, 65, 38],
+                "only_rec": true,
+                "expected": ["^领取$"],
+                "threshold": 0.85
+            }
+        ],
+        "action": "Click",
+        "target": [1129, 466],
+        "max_hit": 6,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
     }
 }

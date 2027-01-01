@@ -9,6 +9,7 @@
     "DailyChecked20": {
         "recognition": "And",
         "all_of": [
+            "DailyReached20",
             {
                 "recognition": "ColorMatch",
                 "roi": [450, 624, 106, 25],
@@ -16,26 +17,14 @@
                 "upper": [255, 255, 255],
                 "count": 220,
                 "connected": false
-            },
-            "DailyLabel20",
-            "DailyPage"
+            }
         ],
         "next": ["DailyChecked40", "DailyTier40"],
         "timeout": 7000
     },
     "DailyTier20": {
         "recognition": "And",
-        "all_of": [
-            "DailyLabel20",
-            {
-                "recognition": "OCR",
-                "roi": [263, 608, 95, 60],
-                "only_rec": true,
-                "expected": ["^([2468]0|100)$"],
-                "threshold": 0.85
-            },
-            "DailyPage"
-        ],
+        "all_of": ["DailyReached20"],
         "action": "Click",
         "target": [465, 636],
         "max_hit": 1,
@@ -52,6 +41,7 @@
     "DailyChecked40": {
         "recognition": "And",
         "all_of": [
+            "DailyReached40",
             {
                 "recognition": "ColorMatch",
                 "roi": [652, 624, 106, 25],
@@ -59,26 +49,14 @@
                 "upper": [255, 255, 255],
                 "count": 220,
                 "connected": false
-            },
-            "DailyLabel40",
-            "DailyPage"
+            }
         ],
         "next": ["DailyChecked60", "DailyTier60"],
         "timeout": 7000
     },
     "DailyTier40": {
         "recognition": "And",
-        "all_of": [
-            "DailyLabel40",
-            {
-                "recognition": "OCR",
-                "roi": [263, 608, 95, 60],
-                "only_rec": true,
-                "expected": ["^([468]0|100)$"],
-                "threshold": 0.85
-            },
-            "DailyPage"
-        ],
+        "all_of": ["DailyReached40"],
         "action": "Click",
         "target": [667, 636],
         "max_hit": 1,
@@ -95,6 +73,7 @@
     "DailyChecked60": {
         "recognition": "And",
         "all_of": [
+            "DailyReached60",
             {
                 "recognition": "ColorMatch",
                 "roi": [861, 624, 106, 25],
@@ -102,26 +81,14 @@
                 "upper": [255, 255, 255],
                 "count": 220,
                 "connected": false
-            },
-            "DailyLabel60",
-            "DailyPage"
+            }
         ],
         "next": ["DailyChecked80", "DailyTier80"],
         "timeout": 7000
     },
     "DailyTier60": {
         "recognition": "And",
-        "all_of": [
-            "DailyLabel60",
-            {
-                "recognition": "OCR",
-                "roi": [263, 608, 95, 60],
-                "only_rec": true,
-                "expected": ["^([68]0|100)$"],
-                "threshold": 0.85
-            },
-            "DailyPage"
-        ],
+        "all_of": ["DailyReached60"],
         "action": "Click",
         "target": [876, 636],
         "max_hit": 1,
@@ -138,6 +105,7 @@
     "DailyChecked80": {
         "recognition": "And",
         "all_of": [
+            "DailyReached80",
             {
                 "recognition": "ColorMatch",
                 "roi": [1066, 624, 106, 25],
@@ -145,9 +113,7 @@
                 "upper": [255, 255, 255],
                 "count": 220,
                 "connected": false
-            },
-            "DailyLabel80",
-            "DailyPage"
+            }
         ],
         "action": "Swipe",
         "begin": [1125, 636],
@@ -159,17 +125,7 @@
     },
     "DailyTier80": {
         "recognition": "And",
-        "all_of": [
-            "DailyLabel80",
-            {
-                "recognition": "OCR",
-                "roi": [263, 608, 95, 60],
-                "only_rec": true,
-                "expected": ["^([8]0|100)$"],
-                "threshold": 0.85
-            },
-            "DailyPage"
-        ],
+        "all_of": ["DailyReached80"],
         "action": "Click",
         "target": [1081, 636],
         "max_hit": 1,
@@ -186,6 +142,7 @@
     "DailyChecked100": {
         "recognition": "And",
         "all_of": [
+            "DailyReached100",
             {
                 "recognition": "ColorMatch",
                 "roi": [1084, 624, 106, 25],
@@ -193,16 +150,80 @@
                 "upper": [255, 255, 255],
                 "count": 220,
                 "connected": false
-            },
-            "DailyLabel100",
-            "DailyPage"
+            }
         ],
         "next": ["DailyFinished"],
         "timeout": 7000
     },
     "DailyTier100": {
         "recognition": "And",
+        "all_of": ["DailyReached100"],
+        "action": "Click",
+        "target": [1099, 636],
+        "max_hit": 1,
+        "post_delay": 1600,
+        "next": ["DailyDismiss"]
+    },
+    "DailyReached20": {
+        "recognition": "And",
         "all_of": [
+            "DailyPage",
+            "DailyLabel20",
+            {
+                "recognition": "OCR",
+                "roi": [263, 608, 95, 60],
+                "only_rec": true,
+                "expected": ["^([2468]0|100)$"],
+                "threshold": 0.85
+            }
+        ]
+    },
+    "DailyReached40": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            "DailyLabel40",
+            {
+                "recognition": "OCR",
+                "roi": [263, 608, 95, 60],
+                "only_rec": true,
+                "expected": ["^([468]0|100)$"],
+                "threshold": 0.85
+            }
+        ]
+    },
+    "DailyReached60": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            "DailyLabel60",
+            {
+                "recognition": "OCR",
+                "roi": [263, 608, 95, 60],
+                "only_rec": true,
+                "expected": ["^([68]0|100)$"],
+                "threshold": 0.85
+            }
+        ]
+    },
+    "DailyReached80": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
+            "DailyLabel80",
+            {
+                "recognition": "OCR",
+                "roi": [263, 608, 95, 60],
+                "only_rec": true,
+                "expected": ["^([8]0|100)$"],
+                "threshold": 0.85
+            }
+        ]
+    },
+    "DailyReached100": {
+        "recognition": "And",
+        "all_of": [
+            "DailyPage",
             "DailyLabel100",
             {
                 "recognition": "OCR",
@@ -210,13 +231,7 @@
                 "only_rec": true,
                 "expected": ["^100$"],
                 "threshold": 0.85
-            },
-            "DailyPage"
-        ],
-        "action": "Click",
-        "target": [1099, 636],
-        "max_hit": 1,
-        "post_delay": 1600,
-        "next": ["DailyDismiss"]
+            }
+        ]
     }
 }

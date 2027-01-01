@@ -3,11 +3,11 @@
     "name": "Maa Zero",
     "icon": "MaaZero.png",
     "github": "https://github.com/WhiteMoon319/MAA-Zero",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "description": "《赤潮：零纪元》日常助手。按需安排角色送礼、免费礼遇和连续作战，最后统一领取每日航务奖励。\n\n基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 开发。",
     "contact": "[项目主页](https://github.com/WhiteMoon319/MAA-Zero) · [使用说明](https://github.com/WhiteMoon319/MAA-Zero#readme) · [反馈问题](https://github.com/WhiteMoon319/MAA-Zero/issues/new/choose)",
     "license": "MIT",
-    "welcome": "## 欢迎使用 Maa Zero\n\n请先登录《赤潮：零纪元》，使用 16:9 横屏。Windows x64 版使用 MuMu 时请选择「MuMu 多屏」，默认连接 `127.0.0.1:16384`。\n\n在「添加任务」中选择「日常队列」，只勾选需要的任务。启动放在最前，统一领奖放在最后。\n\n送礼需指定角色。自动作战使用当前编队，每局消耗 30 精神力，不补充。",
+    "welcome": "## 欢迎使用 Maa Zero\n\n请先登录《赤潮：零纪元》，使用 16:9 横屏。Windows x64 版使用 MuMu 时请选择「MuMu 多屏」，默认连接 `127.0.0.1:16384`。\n\n在「添加任务」中选择「日常队列」，只勾选需要的任务。启动放在最前，统一领奖放在最后。\n\n送礼需指定角色。协力试炼每局 30 精神力，主线作战每局 10 精神力。沿用当前编队，不补充。自动推主线会跳过剧情。",
     "controller": [
         {
             "name": "安卓端",
@@ -45,6 +45,8 @@
                 { "name": "角色送礼", "enabled": false },
                 { "name": "商店免费登录礼遇", "enabled": false },
                 { "name": "协力试炼与主航线", "enabled": false },
+                { "name": "自动推主线并跳过剧情", "enabled": false },
+                { "name": "领取手记每日搜获", "enabled": false },
                 { "name": "统一领取每日航务", "enabled": false }
             ]
         },
@@ -78,7 +80,7 @@
     "task": [
         {
             "name": "启动游戏并进入主页面",
-            "description": "支持标题页、待机唤醒和从主航线章节地图返回首页。不会跳过剧情或处理未知弹窗。",
+            "description": "等待资源加载并复核首页。登录、资源下载确认和未知弹窗请手动处理。支持待机唤醒与主航线章节地图返回。",
             "entry": "ZeroStart",
             "group": ["准备"],
             "default_check": false
@@ -107,10 +109,25 @@
         },
         {
             "name": "协力试炼与主航线",
-            "description": "主航线、协力试炼仅导航。仅选关后还有任务时，请开启「等待回首页」。自动作战每局使用当前编队，消耗 30 精神力，不补充。",
+            "description": "主航线、协力试炼仅导航。五类试炼共 12 关，未解锁或关卡不匹配时停止。仅选关后还有任务时，请开启「等待回首页」。自动作战每局使用当前编队，消耗 30 精神力，不补充。",
             "group": ["战斗"],
             "entry": "Battle",
             "option": ["战斗入口"],
+            "default_check": false
+        },
+        {
+            "name": "自动推主线并跳过剧情",
+            "description": "只走主航线当前进度，跳过主线剧情，沿用当前编队。每场只允许 10 精神力，失败或不足即停，不补充。剧情关也计入上限。",
+            "group": ["战斗"],
+            "entry": "Mainline",
+            "option": ["主线推进"],
+            "default_check": false
+        },
+        {
+            "name": "领取手记每日搜获",
+            "description": "仅进入手记的航海日志，核对每日搜获后领取。不会提升里程、解锁图志或处理周常。",
+            "group": ["收尾"],
+            "entry": "Journal",
             "default_check": false
         },
         {
@@ -122,6 +139,35 @@
         }
     ],
     "option": {
+        "主线推进": {
+            "type": "select",
+            "default_case": "指定关数",
+            "cases": [
+                {
+                    "name": "指定关数",
+                    "option": ["主线关数"],
+                    "pipeline_override": {}
+                },
+                {
+                    "name": "推到精神力不足",
+                    "pipeline_override": {"MainCurrent": {"max_hit": 4294967295}}
+                }
+            ]
+        },
+        "主线关数": {
+            "type": "input",
+            "inputs": [
+                {
+                    "name": "stages",
+                    "label": "最多推进关数",
+                    "default": "1",
+                    "pipeline_type": "int",
+                    "verify": "^[1-9][0-9]?$",
+                    "pattern_msg": "请填写 1 至 99 的整数"
+                }
+            ],
+            "pipeline_override": {"MainCurrent": {"max_hit": "{stages}"}}
+        },
         "战斗入口": {
             "type": "select",
             "default_case": "未选择",
@@ -174,48 +220,216 @@
                     "name": "悬赏·1",
                     "option": ["作战模式"],
                     "pipeline_override": {
-                        "Battle": {
-                            "next": ["BattleOpen"]
-                        },
-                        "BattleMap": {
-                            "next": ["BattleSelectTraining"]
-                        },
-                        "BattleTraining": {
-                            "next": ["BountySelect"]
-                        },
-                        "BattleStage": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["BountySelect"] },
+                        "TrialMapTitle": { "expected": ["^天台悬赏$"] },
+                        "TrialLabel": {
+                            "roi": [143, 390, 70, 32],
                             "expected": ["^悬赏[·. ]?1$"]
                         },
-                        "BattleTeamStage": {
-                            "expected": ["^悬赏[·. ]?1$"]
+                        "TrialLevel": { "target": [106, 384] },
+                        "BattleStage": { "expected": ["^悬赏[·. ]?1$"] },
+                        "BattleTeamStage": { "expected": ["^悬赏[·. ]?1$"] },
+                        "BattleResultStage": { "expected": ["^悬赏[·. ]?1$"] }
+                    }
+                },
+                {
+                    "name": "悬赏·2",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["BountySelect"] },
+                        "TrialMapTitle": { "expected": ["^天台悬赏$"] },
+                        "TrialLabel": {
+                            "roi": [346, 165, 70, 32],
+                            "expected": ["^悬赏[·. ]?2$"]
                         },
-                        "BattleResultStage": {
-                            "expected": ["^悬赏[·. ]?1$"]
-                        }
+                        "TrialLevel": { "target": [312, 157] },
+                        "BattleStage": { "expected": ["^悬赏[·. ]?2$"] },
+                        "BattleTeamStage": { "expected": ["^悬赏[·. ]?2$"] },
+                        "BattleResultStage": { "expected": ["^悬赏[·. ]?2$"] }
                     }
                 },
                 {
                     "name": "清障·1",
                     "option": ["作战模式"],
                     "pipeline_override": {
-                        "Battle": {
-                            "next": ["BattleOpen"]
-                        },
-                        "BattleMap": {
-                            "next": ["BattleSelectTraining"]
-                        },
-                        "BattleTraining": {
-                            "next": ["DeckSelect"]
-                        },
-                        "BattleStage": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["DeckSelect"] },
+                        "TrialMapTitle": { "expected": ["^甲板清障$"] },
+                        "TrialLabel": {
+                            "roi": [143, 269, 70, 32],
                             "expected": ["^清障[·. ]?1$"]
                         },
-                        "BattleTeamStage": {
-                            "expected": ["^清障[·. ]?1$"]
+                        "TrialLevel": { "target": [104, 261] },
+                        "BattleStage": { "expected": ["^清障[·. ]?1$"] },
+                        "BattleTeamStage": { "expected": ["^清障[·. ]?1$"] },
+                        "BattleResultStage": { "expected": ["^清障[·. ]?1$"] }
+                    }
+                },
+                {
+                    "name": "长街·1",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["StreetSelect"] },
+                        "TrialMapTitle": { "expected": ["^长街恶客$"] },
+                        "TrialLabel": {
+                            "roi": [143, 512, 70, 32],
+                            "expected": ["^长街[·. ]?1$"]
                         },
-                        "BattleResultStage": {
-                            "expected": ["^清障[·. ]?1$"]
-                        }
+                        "TrialLevel": { "target": [106, 506] },
+                        "BattleStage": { "expected": ["^长街[·. ]?1$"] },
+                        "BattleTeamStage": { "expected": ["^长街[·. ]?1$"] },
+                        "BattleResultStage": { "expected": ["^长街[·. ]?1$"] }
+                    }
+                },
+                {
+                    "name": "长街·2",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["StreetSelect"] },
+                        "TrialMapTitle": { "expected": ["^长街恶客$"] },
+                        "TrialLabel": {
+                            "roi": [271, 282, 70, 32],
+                            "expected": ["^长街[·. ]?2$"]
+                        },
+                        "TrialLevel": { "target": [232, 275] },
+                        "BattleStage": { "expected": ["^长街[·. ]?2$"] },
+                        "BattleTeamStage": { "expected": ["^长街[·. ]?2$"] },
+                        "BattleResultStage": { "expected": ["^长街[·. ]?2$"] }
+                    }
+                },
+                {
+                    "name": "长街·3",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["StreetSelect"] },
+                        "TrialMapTitle": { "expected": ["^长街恶客$"] },
+                        "TrialLabel": {
+                            "roi": [501, 150, 70, 32],
+                            "expected": ["^长街[·. ]?3$"]
+                        },
+                        "TrialLevel": { "target": [466, 146] },
+                        "BattleStage": { "expected": ["^长街[·. ]?3$"] },
+                        "BattleTeamStage": { "expected": ["^长街[·. ]?3$"] },
+                        "BattleResultStage": { "expected": ["^长街[·. ]?3$"] }
+                    }
+                },
+                {
+                    "name": "长街·4",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["StreetSelect"] },
+                        "TrialMapTitle": { "expected": ["^长街恶客$"] },
+                        "TrialLabel": {
+                            "roi": [704, 341, 70, 32],
+                            "expected": ["^长街[·. ]?4$"]
+                        },
+                        "TrialLevel": { "target": [670, 331] },
+                        "BattleStage": { "expected": ["^长街[·. ]?4$"] },
+                        "BattleTeamStage": { "expected": ["^长街[·. ]?4$"] },
+                        "BattleResultStage": { "expected": ["^长街[·. ]?4$"] }
+                    }
+                },
+                {
+                    "name": "倨傲·1",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["CorridorSelect"] },
+                        "TrialMapTitle": { "expected": ["^倨傲回廊$"] },
+                        "TrialLabel": {
+                            "roi": [143, 541, 70, 32],
+                            "expected": ["^倨傲[·. ]?1$"]
+                        },
+                        "TrialLevel": { "target": [104, 536] },
+                        "BattleStage": { "expected": ["^倨傲[·. ]?1$"] },
+                        "BattleTeamStage": { "expected": ["^倨傲[·. ]?1$"] },
+                        "BattleResultStage": { "expected": ["^倨傲[·. ]?1$"] }
+                    }
+                },
+                {
+                    "name": "倨傲·2",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["CorridorSelect"] },
+                        "TrialMapTitle": { "expected": ["^倨傲回廊$"] },
+                        "TrialLabel": {
+                            "roi": [320, 384, 70, 32],
+                            "expected": ["^倨傲[·. ]?2$"]
+                        },
+                        "TrialLevel": { "target": [282, 376] },
+                        "BattleStage": { "expected": ["^倨傲[·. ]?2$"] },
+                        "BattleTeamStage": { "expected": ["^倨傲[·. ]?2$"] },
+                        "BattleResultStage": { "expected": ["^倨傲[·. ]?2$"] }
+                    }
+                },
+                {
+                    "name": "倨傲·3",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["CorridorSelect"] },
+                        "TrialMapTitle": { "expected": ["^倨傲回廊$"] },
+                        "TrialLabel": {
+                            "roi": [501, 238, 70, 32],
+                            "expected": ["^倨傲[·. ]?3$"]
+                        },
+                        "TrialLevel": { "target": [464, 232] },
+                        "BattleStage": { "expected": ["^倨傲[·. ]?3$"] },
+                        "BattleTeamStage": { "expected": ["^倨傲[·. ]?3$"] },
+                        "BattleResultStage": { "expected": ["^倨傲[·. ]?3$"] }
+                    }
+                },
+                {
+                    "name": "倨傲·4",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["CorridorSelect"] },
+                        "TrialMapTitle": { "expected": ["^倨傲回廊$"] },
+                        "TrialLabel": {
+                            "roi": [706, 139, 70, 32],
+                            "expected": ["^倨傲[·. ]?4$"]
+                        },
+                        "TrialLevel": { "target": [664, 133] },
+                        "BattleStage": { "expected": ["^倨傲[·. ]?4$"] },
+                        "BattleTeamStage": { "expected": ["^倨傲[·. ]?4$"] },
+                        "BattleResultStage": { "expected": ["^倨傲[·. ]?4$"] }
+                    }
+                },
+                {
+                    "name": "怒锁·1",
+                    "option": ["作战模式"],
+                    "pipeline_override": {
+                        "Battle": { "next": ["BattleOpen"] },
+                        "BattleMap": { "next": ["BattleSelectTraining"] },
+                        "BattleTraining": { "next": ["CageSelect"] },
+                        "TrialMapTitle": { "expected": ["^怒锁囚笼$"] },
+                        "TrialLabel": {
+                            "roi": [143, 181, 70, 32],
+                            "expected": ["^怒锁[·. ]?1$"]
+                        },
+                        "TrialLevel": { "target": [106, 174] },
+                        "BattleStage": { "expected": ["^怒锁[·. ]?1$"] },
+                        "BattleTeamStage": { "expected": ["^怒锁[·. ]?1$"] },
+                        "BattleResultStage": { "expected": ["^怒锁[·. ]?1$"] }
                     }
                 }
             ]

@@ -9,8 +9,9 @@
         "next": ["ZeroWait"]
     },
     "ZeroWait": {
-        "next": ["ZeroHome", "ZeroEnter", "ZeroWake", "ZeroChapterHome"],
-        "timeout": 120000
+        "next": ["ZeroHomeCandidate", "ZeroWake", "ZeroChapterHome", "ZeroManual", "ZeroLoading", "ZeroEnter"],
+        "timeout": 120000,
+        "rate_limit": 1300
     },
     "ZeroWake": {
         "recognition": "And",
@@ -34,10 +35,12 @@
         "target": [851, 596],
         "max_hit": 1,
         "post_delay": 1600,
-        "next": ["ZeroHome", "ZeroChapterHome"]
+        "next": ["ZeroWait"]
     },
     "ZeroChapterHome": {
-        "focus": { "Node.Action.Succeeded": "已从主航线章节地图点击首页，等待确认。" },
+        "focus": {
+            "Node.Action.Succeeded": "已从主航线章节地图点击首页，等待确认。"
+        },
         "recognition": "And",
         "all_of": [
             {
@@ -76,7 +79,7 @@
         "max_hit": 1,
         "post_delay": 3800,
         "timeout": 20000,
-        "next": ["ZeroHome"]
+        "next": ["ZeroWait"]
     },
     "ZeroEnter": {
         "recognition": "And",
@@ -98,7 +101,7 @@
         ],
         "action": "Click",
         "target": [635, 570, 10, 6],
-        "max_hit": 2,
+        "max_hit": 1,
         "post_delay": 18000,
         "next": ["ZeroWait"]
     },
@@ -120,5 +123,44 @@
                 "threshold": 0.8
             }
         ]
+    },
+    "ZeroHomeCandidate": {
+        "recognition": "And",
+        "all_of": ["ZeroHome"],
+        "post_delay": 3500,
+        "next": ["ZeroHome", "ZeroManual", "ZeroLoading"],
+        "timeout": 120000,
+        "rate_limit": 1200,
+        "focus": {
+            "Node.Action.Succeeded": "已见首页，等待弹层结束。若出现公告、赠礼或私函，请手动处理。"
+        }
+    },
+    "ZeroManual": {
+        "recognition": "OCR",
+        "roi": [120, 85, 1040, 540],
+        "only_rec": false,
+        "expected": ["验证码登录|账号密码登录|需要下载游戏资源|稍后再看|启航赠礼"],
+        "threshold": 0.75,
+        "focus": {
+            "Node.Action.Succeeded": "登录、下载确认或游戏弹窗需手动操作，等待回到游戏，最长 10 分钟。"
+        },
+        "next": ["ZeroHomeCandidate", "ZeroLoading", "ZeroWake"],
+        "rate_limit": 2000,
+        "timeout": 600000,
+        "max_hit": 3
+    },
+    "ZeroLoading": {
+        "recognition": "OCR",
+        "roi": [10, 460, 1260, 252],
+        "only_rec": false,
+        "expected": ["资源下载中|资源验证中|准备起锚|装载航行物资|清点物资|继续装载|即将启航|MB/s"],
+        "threshold": 0.7,
+        "focus": {
+            "Node.Action.Succeeded": "正在等待资源加载，最长 15 分钟。不会确认下载或切换账号。"
+        },
+        "next": ["ZeroHomeCandidate", "ZeroWake", "ZeroManual", "ZeroEnter"],
+        "timeout": 900000,
+        "rate_limit": 2300,
+        "max_hit": 3
     }
 }

@@ -1,10 +1,14 @@
 {
     "BattlePreview": {
-        "focus": { "Node.Action.Succeeded": "已到达所选页面，未发起作战。" },
+        "focus": {
+            "Node.Action.Succeeded": "已到达所选页面，未发起作战。"
+        },
         "next": []
     },
     "WaitAfterBattle": {
-        "focus": { "Node.Action.Succeeded": "等待手动返回主页面，最长 15 分钟，期间不会点击。" },
+        "focus": {
+            "Node.Action.Succeeded": "等待手动返回主页面，最长 15 分钟，期间不会点击。"
+        },
         "next": ["ZeroHome"],
         "rate_limit": 3000,
         "timeout": 900000
@@ -70,154 +74,6 @@
         ],
         "next": []
     },
-    "BountySelect": {
-        "recognition": "And",
-        "all_of": [
-            "BattleTraining",
-            {
-                "recognition": "OCR",
-                "roi": [34, 126, 93, 31],
-                "only_rec": true,
-                "expected": ["^天台悬赏$"],
-                "threshold": 0.8
-            }
-        ],
-        "action": "Click",
-        "target": [102, 141],
-        "max_hit": 2,
-        "post_delay": 2200,
-        "next": ["BountyGo", "BountySelect"]
-    },
-    "BountyGo": {
-        "recognition": "And",
-        "all_of": [
-            "BattleTraining",
-            {
-                "recognition": "OCR",
-                "roi": [880, 136, 194, 65],
-                "only_rec": true,
-                "expected": ["^天台悬赏$"],
-                "threshold": 0.8
-            }
-        ],
-        "action": "Click",
-        "target": [1130, 575],
-        "max_hit": 2,
-        "post_delay": 4000,
-        "next": ["BountyLevel", "BountyGo"]
-    },
-    "BountyLevel": {
-        "recognition": "And",
-        "all_of": [
-            {
-                "recognition": "OCR",
-                "roi": [1058, 627, 158, 49],
-                "only_rec": true,
-                "expected": ["^天台悬赏$"],
-                "threshold": 0.8
-            },
-            {
-                "recognition": "OCR",
-                "roi": [141, 390, 80, 36],
-                "only_rec": true,
-                "expected": ["^悬赏[·. ]?1$"],
-                "threshold": 0.8
-            }
-        ],
-        "action": "Click",
-        "target": [106, 383],
-        "max_hit": 2,
-        "post_delay": 2200,
-        "next": ["BountyReady", "BountyLevel"]
-    },
-    "BountyReady": {
-        "recognition": "And",
-        "all_of": [
-            {
-                "recognition": "OCR",
-                "roi": [759, 49, 165, 50],
-                "only_rec": true,
-                "expected": ["^悬赏[·. ]?1$"],
-                "threshold": 0.8
-            },
-            "BattleCost"
-        ],
-        "next": ["BattleDecision"]
-    },
-    "DeckSelect": {
-        "recognition": "And",
-        "all_of": [
-            "BattleTraining",
-            {
-                "recognition": "OCR",
-                "roi": [34, 230, 93, 31],
-                "only_rec": true,
-                "expected": ["^甲板清障$"],
-                "threshold": 0.8
-            }
-        ],
-        "action": "Click",
-        "target": [102, 245],
-        "max_hit": 2,
-        "post_delay": 2200,
-        "next": ["DeckGo", "DeckSelect"]
-    },
-    "DeckGo": {
-        "recognition": "And",
-        "all_of": [
-            "BattleTraining",
-            {
-                "recognition": "OCR",
-                "roi": [880, 136, 194, 65],
-                "only_rec": true,
-                "expected": ["^甲板清障$"],
-                "threshold": 0.8
-            }
-        ],
-        "action": "Click",
-        "target": [1130, 575],
-        "max_hit": 2,
-        "post_delay": 4000,
-        "next": ["DeckLevel", "DeckGo"]
-    },
-    "DeckLevel": {
-        "recognition": "And",
-        "all_of": [
-            {
-                "recognition": "OCR",
-                "roi": [1058, 627, 158, 49],
-                "only_rec": true,
-                "expected": ["^甲板清障$"],
-                "threshold": 0.8
-            },
-            {
-                "recognition": "OCR",
-                "roi": [140, 269, 82, 34],
-                "only_rec": true,
-                "expected": ["^清障[·. ]?1$"],
-                "threshold": 0.8
-            }
-        ],
-        "action": "Click",
-        "target": [105, 261],
-        "max_hit": 2,
-        "post_delay": 2200,
-        "next": ["DeckReady", "DeckLevel"]
-    },
-    "DeckReady": {
-        "recognition": "And",
-        "all_of": [
-            {
-                "recognition": "OCR",
-                "roi": [759, 49, 165, 50],
-                "only_rec": true,
-                "expected": ["^清障[·. ]?1$"],
-                "threshold": 0.8
-            },
-            "BattleCost"
-        ],
-        "next": ["BattleDecision"]
-    },
     "BattleCost": {
         "recognition": "And",
         "all_of": [
@@ -281,7 +137,9 @@
         "timeout": 20000
     },
     "BattleDeploy": {
-        "focus": { "Node.Action.Succeeded": "已使用当前编队出战，等待结算。" },
+        "focus": {
+            "Node.Action.Succeeded": "已使用当前编队出战，等待结算。"
+        },
         "recognition": "And",
         "all_of": [
             "BattleTeamStage",
@@ -315,7 +173,9 @@
         "next": ["BattleWon", "BattleFailed"]
     },
     "BattleWon": {
-        "focus": { "Node.Action.Succeeded": "作战胜利，返回关卡核对精神力。" },
+        "focus": {
+            "Node.Action.Succeeded": "作战胜利，返回关卡核对精神力。"
+        },
         "recognition": "And",
         "all_of": [
             {
@@ -333,7 +193,9 @@
         "next": ["BattleDecision"]
     },
     "BattleFailed": {
-        "focus": { "Node.Action.Starting": "本局作战失败，停止连刷。" },
+        "focus": {
+            "Node.Action.Starting": "本局作战失败，停止连刷。"
+        },
         "recognition": "And",
         "all_of": [
             {
@@ -348,7 +210,9 @@
         "action": "StopTask"
     },
     "BattleLow": {
-        "focus": { "Node.Action.Succeeded": "精神力不足 30，结束本项作战。" },
+        "focus": {
+            "Node.Action.Succeeded": "精神力不足 30，结束本项作战。"
+        },
         "recognition": "And",
         "all_of": [
             "BattleStage",
@@ -364,7 +228,9 @@
         "next": ["BattleHome"]
     },
     "BattleLimit": {
-        "focus": { "Node.Action.Succeeded": "已达到指定作战次数。" },
+        "focus": {
+            "Node.Action.Succeeded": "已达到指定作战次数。"
+        },
         "recognition": "And",
         "all_of": ["BattleStage", "BattleCost", "BattleEnough"],
         "next": ["BattleHome"]
@@ -377,5 +243,213 @@
         "max_hit": 1,
         "post_delay": 3800,
         "next": ["ZeroHome"]
+    },
+    "BountySelect": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [34, 126, 93, 31],
+                "only_rec": true,
+                "expected": ["^天台悬赏$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [102, 141],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["BountyGo", "BountySelect"]
+    },
+    "BountyGo": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [880, 136, 194, 65],
+                "only_rec": true,
+                "expected": ["^天台悬赏$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1130, 575],
+        "max_hit": 2,
+        "post_delay": 4000,
+        "next": ["TrialLevel", "BountyGo"]
+    },
+    "DeckSelect": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [34, 230, 93, 31],
+                "only_rec": true,
+                "expected": ["^甲板清障$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [102, 245],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["DeckGo", "DeckSelect"]
+    },
+    "DeckGo": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [880, 136, 194, 65],
+                "only_rec": true,
+                "expected": ["^甲板清障$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1130, 575],
+        "max_hit": 2,
+        "post_delay": 4000,
+        "next": ["TrialLevel", "DeckGo"]
+    },
+    "StreetSelect": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [34, 334, 93, 31],
+                "only_rec": true,
+                "expected": ["^长街恶客$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [102, 349],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["StreetGo", "StreetSelect"]
+    },
+    "StreetGo": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [880, 136, 194, 65],
+                "only_rec": true,
+                "expected": ["^长街恶客$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1130, 575],
+        "max_hit": 2,
+        "post_delay": 4000,
+        "next": ["TrialLevel", "StreetGo"]
+    },
+    "CorridorSelect": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [34, 438, 93, 31],
+                "only_rec": true,
+                "expected": ["^倨傲回廊$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [102, 453],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["CorridorGo", "CorridorSelect"]
+    },
+    "CorridorGo": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [880, 136, 194, 65],
+                "only_rec": true,
+                "expected": ["^倨傲回廊$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1130, 575],
+        "max_hit": 2,
+        "post_delay": 4000,
+        "next": ["TrialLevel", "CorridorGo"]
+    },
+    "CageSelect": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [34, 542, 93, 31],
+                "only_rec": true,
+                "expected": ["^怒锁囚笼$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [102, 557],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["CageGo", "CageSelect"]
+    },
+    "CageGo": {
+        "recognition": "And",
+        "all_of": [
+            "BattleTraining",
+            {
+                "recognition": "OCR",
+                "roi": [880, 136, 194, 65],
+                "only_rec": true,
+                "expected": ["^怒锁囚笼$"],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1130, 575],
+        "max_hit": 2,
+        "post_delay": 4000,
+        "next": ["TrialLevel", "CageGo"]
+    },
+    "TrialLabel": {
+        "recognition": "OCR",
+        "roi": [141, 390, 80, 36],
+        "only_rec": true,
+        "expected": ["^未选择$"],
+        "threshold": 0.8
+    },
+    "TrialLevel": {
+        "recognition": "And",
+        "all_of": ["TrialMapTitle", "TrialLabel"],
+        "action": "Click",
+        "target": [106, 383],
+        "max_hit": 2,
+        "post_delay": 2200,
+        "next": ["TrialReady", "TrialLevel"]
+    },
+    "TrialReady": {
+        "recognition": "And",
+        "all_of": ["BattleStage", "BattleCost"],
+        "next": ["BattleDecision"]
+    },
+    "TrialMapTitle": {
+        "recognition": "OCR",
+        "roi": [1058, 627, 158, 49],
+        "only_rec": true,
+        "expected": ["^未选择$"],
+        "threshold": 0.8
     }
 }

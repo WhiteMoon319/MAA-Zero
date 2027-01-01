@@ -1,0 +1,446 @@
+{
+    "Mainline": {
+        "next": [
+            "MainOpen",
+            "MainStartMap",
+            "MainStartChapter"
+        ],
+        "timeout": 9000
+    },
+    "MainOpen": {
+        "recognition": "And",
+        "all_of": ["ZeroHome"],
+        "action": "Click",
+        "target": [974, 211],
+        "post_delay": 5400,
+        "next": ["MainCurrent"],
+        "timeout": 30000,
+        "max_hit": 1
+    },
+    "MainMap": {
+        "recognition": "And",
+        "all_of": [
+            "BattleMap",
+            {
+                "recognition": "OCR",
+                "roi": [1112, 116, 98, 41],
+                "only_rec": true,
+                "expected": ["^[1-9][0-9]?[-－][1-9][0-9]?$"],
+                "threshold": 0.83
+            }
+        ]
+    },
+    "MainCurrent": {
+        "next": [
+            "MainLocate",
+            "MainNext",
+            "MainChapter"
+        ],
+        "max_hit": 1,
+        "timeout": 18000
+    },
+    "MainDetail": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [839, 24, 55, 32],
+                "only_rec": true,
+                "expected": ["^[1-9][0-9]?[-－][1-9][0-9]?$"],
+                "threshold": 0.76
+            },
+            {
+                "recognition": "OCR",
+                "roi": [765, 230, 110, 39],
+                "only_rec": true,
+                "expected": ["^掉落预览$"],
+                "threshold": 0.83
+            }
+        ]
+    },
+    "MainStory": {
+        "recognition": "And",
+        "all_of": [
+            "MainDetail",
+            {
+                "recognition": "OCR",
+                "roi": [995, 626, 103, 37],
+                "only_rec": true,
+                "expected": ["^进入剧情$"],
+                "threshold": 0.9
+            }
+        ],
+        "action": "Click",
+        "target": [1025, 646],
+        "post_delay": 3000,
+        "next": ["MainSkip"],
+        "timeout": 70000,
+        "anchor": {
+            "MainFollowing": "MainStoryEnd"
+        },
+        "focus": {
+            "Node.Action.Succeeded": "进入主线剧情，等待跳过按钮。"
+        }
+    },
+    "MainBattleDetail": {
+        "recognition": "And",
+        "all_of": [
+            "MainDetail",
+            {
+                "recognition": "OCR",
+                "roi": [1053, 586, 43, 34],
+                "only_rec": true,
+                "expected": ["^10$"],
+                "threshold": 0.93
+            },
+            {
+                "recognition": "OCR",
+                "roi": [986, 624, 119, 42],
+                "only_rec": true,
+                "expected": ["^前往作战$"],
+                "threshold": 0.9
+            }
+        ]
+    },
+    "MainBattle": {
+        "recognition": "And",
+        "all_of": [
+            "MainBattleDetail",
+            {
+                "recognition": "OCR",
+                "roi": [1123, 26, 96, 37],
+                "only_rec": true,
+                "expected": ["^[1-9][0-9]+/[1-9][0-9]*$"],
+                "threshold": 0.92
+            }
+        ],
+        "action": "Click",
+        "target": [1025, 646],
+        "post_delay": 2300,
+        "next": ["MainDeploy"],
+        "timeout": 30000
+    },
+    "MainDeploy": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [959, 5, 219, 104],
+                "only_rec": true,
+                "expected": ["^[1-9][0-9]?[-－][1-9][0-9]?$"],
+                "threshold": 0.76
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1033, 510, 94, 44],
+                "only_rec": true,
+                "expected": ["^选择协战$"],
+                "threshold": 0.88
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1044, 565, 38, 36],
+                "only_rec": true,
+                "expected": ["^10$"],
+                "threshold": 0.93
+            },
+            {
+                "recognition": "OCR",
+                "roi": [1042, 611, 153, 43],
+                "only_rec": true,
+                "expected": ["^前往作战$"],
+                "threshold": 0.9
+            }
+        ],
+        "action": "Click",
+        "target": [1110, 635],
+        "post_delay": 4000,
+        "next": ["MainWait"],
+        "timeout": 30000,
+        "focus": {
+            "Node.Action.Succeeded": "主线出战，使用当前编队，消耗 10 精神力。"
+        },
+        "anchor": {
+            "MainFollowing": "MainWait"
+        }
+    },
+    "MainWait": {
+        "next": [
+            "MainFailed",
+            "MainWon",
+            "MainSkip"
+        ],
+        "rate_limit": 1600,
+        "timeout": 420000
+    },
+    "MainSkip": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "TemplateMatch",
+                "template": "mainline/log.png",
+                "roi": [1070, 22, 57, 54],
+                "threshold": 0.75
+            },
+            {
+                "recognition": "Or",
+                "any_of": [
+                    {
+                        "recognition": "TemplateMatch",
+                        "template": "mainline/skip.png",
+                        "roi": [1211, 23, 57, 52],
+                        "threshold": 0.76
+                    },
+                    {
+                        "recognition": "TemplateMatch",
+                        "template": "mainline/eye.png",
+                        "roi": [1000, 22, 56, 54],
+                        "threshold": 0.76
+                    },
+                    {
+                        "recognition": "TemplateMatch",
+                        "template": "mainline/play.png",
+                        "roi": [1142, 22, 55, 54],
+                        "threshold": 0.76
+                    }
+                ]
+            }
+        ],
+        "action": "Click",
+        "target": [1239, 48],
+        "post_delay": 1300,
+        "next": [
+            "MainSkipConfirm",
+            "MainReward",
+            "MainFinish"
+        ],
+        "timeout": 15000
+    },
+    "MainSkipConfirm": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [470, 500, 66, 41],
+                "only_rec": true,
+                "expected": ["^返回$"],
+                "threshold": 0.86
+            },
+            {
+                "recognition": "OCR",
+                "roi": [758, 500, 74, 41],
+                "only_rec": true,
+                "expected": ["^跳过$"],
+                "threshold": 0.86
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": [660, 496, 85, 47],
+                "lower": [177, 38, 25],
+                "upper": [255, 116, 108],
+                "count": 2200,
+                "connected": false
+            }
+        ],
+        "action": "Click",
+        "target": [794, 521],
+        "post_delay": 3600,
+        "next": ["[Anchor]MainFollowing"],
+        "timeout": 30000,
+        "focus": {
+            "Node.Action.Succeeded": "已确认跳过主线剧情。"
+        }
+    },
+    "MainStoryEnd": {
+        "next": [
+            "MainReward",
+            "MainFinish",
+            "MainSkip"
+        ],
+        "timeout": 65000,
+        "rate_limit": 1100
+    },
+    "MainReward": {
+        "recognition": "And",
+        "all_of": ["DailyDismiss"],
+        "action": "Click",
+        "target": [640, 670],
+        "post_delay": 2600,
+        "next": ["MainFinish"],
+        "timeout": 45000
+    },
+    "MainResult": {
+        "recognition": "OCR",
+        "roi": [32, 333, 56, 32],
+        "only_rec": true,
+        "expected": ["^[1-9][0-9]?[-－][1-9][0-9]?$"],
+        "threshold": 0.78
+    },
+    "MainWon": {
+        "recognition": "And",
+        "all_of": [
+            "MainResult",
+            {
+                "recognition": "OCR",
+                "roi": [26, 365, 272, 82],
+                "only_rec": true,
+                "expected": ["^作战胜利$"],
+                "threshold": 0.9
+            }
+        ],
+        "action": "Click",
+        "target": [640, 405],
+        "post_delay": 4500,
+        "next": ["MainStoryEnd"],
+        "timeout": 30000,
+        "anchor": {
+            "MainFollowing": "MainStoryEnd"
+        },
+        "focus": {
+            "Node.Action.Succeeded": "主线作战胜利，等待章节地图。"
+        }
+    },
+    "MainFailed": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "OCR",
+                "roi": [26, 365, 272, 82],
+                "only_rec": true,
+                "expected": ["^作战(失败|失利)$"],
+                "threshold": 0.88
+            }
+        ],
+        "action": "StopTask",
+        "focus": {
+            "Node.Action.Starting": "主线作战失利，停止推进。"
+        }
+    },
+    "MainChapter": {
+        "recognition": "And",
+        "all_of": ["ZeroChapterHome"],
+        "action": "Click",
+        "target": [96, 42],
+        "post_delay": 2500,
+        "next": ["MainLocate"],
+        "timeout": 30000
+    },
+    "MainLimit": {
+        "recognition": "And",
+        "all_of": ["ZeroChapterHome"],
+        "action": "Click",
+        "target": [235, 42],
+        "post_delay": 3600,
+        "next": ["ZeroHome"],
+        "timeout": 30000,
+        "focus": {
+            "Node.Action.Succeeded": "已达到主线关卡上限，返回首页。"
+        }
+    },
+    "MainLow": {
+        "recognition": "And",
+        "all_of": [
+            "MainBattleDetail",
+            {
+                "recognition": "OCR",
+                "roi": [1123, 26, 96, 37],
+                "only_rec": true,
+                "expected": ["^[0-9]/[1-9][0-9]*$"],
+                "threshold": 0.91
+            }
+        ],
+        "action": "Click",
+        "target": [496, 518],
+        "post_delay": 1650,
+        "next": ["MainLowHome"],
+        "timeout": 30000,
+        "focus": {
+            "Node.Action.Succeeded": "精神力不足 10，停止推进，不补充。"
+        }
+    },
+    "MainLowHome": {
+        "recognition": "And",
+        "all_of": ["ZeroChapterHome"],
+        "action": "Click",
+        "target": [235, 42],
+        "post_delay": 3800,
+        "next": ["ZeroHome"],
+        "timeout": 30000
+    },
+    "MainStartMap": {
+        "recognition": "And",
+        "all_of": ["MainMap"],
+        "next": ["MainCurrent"]
+    },
+    "MainLocate": {
+        "recognition": "And",
+        "all_of": ["MainMap"],
+        "action": "Click",
+        "target": [1162, 140],
+        "post_delay": 2100,
+        "next": ["MainRecord"],
+        "timeout": 30000
+    },
+    "MainNext": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "TemplateMatch",
+                "template": "mainline/current.png",
+                "roi": [75, 64, 1170, 543],
+                "threshold": 0.8,
+                "sub_name": "Badge"
+            },
+            {
+                "recognition": "OCR",
+                "roi": "Badge",
+                "roi_offset": [-56, -6, 14, 12],
+                "only_rec": true,
+                "threshold": 0.75,
+                "expected": ["^[1-9][0-9]?-[1-9][0-9]?$"]
+            },
+            "ZeroChapterHome"
+        ],
+        "box_index": 1,
+        "action": "Click",
+        "target": true,
+        "target_offset": [-40, 11, -47, -25],
+        "post_delay": 1600,
+        "next": ["MainRecord"],
+        "timeout": 10000,
+        "focus": {
+            "Node.Action.Succeeded": "已定位当前标记和下一关编号。"
+        }
+    },
+    "MainRecord": {
+        "recognition": "OCR",
+        "roi": [839, 24, 55, 32],
+        "only_rec": true,
+        "expected": ["^[1-9][0-9]?[-－][1-9][0-9]?$"],
+        "threshold": 0.76,
+        "next": [
+            "MainStory",
+            "MainLow",
+            "MainBattle"
+        ],
+        "timeout": 12000
+    },
+    "MainFinish": {
+        "recognition": "And",
+        "all_of": ["ZeroChapterHome"],
+        "post_delay": 900,
+        "next": [
+            "MainCurrent",
+            "MainLimit"
+        ]
+    },
+    "MainStartChapter": {
+        "recognition": "And",
+        "all_of": ["ZeroChapterHome"],
+        "action": "Click",
+        "target": [96, 42],
+        "post_delay": 2500,
+        "next": ["MainCurrent"],
+        "timeout": 30000
+    }
+}

@@ -10,7 +10,8 @@ from maa.resource import Resource
 from maa.tasker import Tasker
 from maa.toolkit import Toolkit
 
-from zero_queue import ASSETS, ROOT, Task, cases
+from zero_queue import ASSETS, FIGHT_STAGES, ROOT, Task, cases
+from tools.mainline import compile_mainline
 
 
 class OfflineController(CustomController):
@@ -28,6 +29,9 @@ class OfflineController(CustomController):
 
     def click(self, x, y):
         self.clicks.append((x, y))
+        return True
+
+    def swipe(self, x1, y1, x2, y2, duration):
         return True
 
 
@@ -80,7 +84,8 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(self.controller.clicks, [])
 
     def test_preview_wait_is_passive(self):
-        for stage in ("主航线", "协力试炼", "悬赏·1", "清障·1"):
+        self.assertEqual(len(FIGHT_STAGES), 12)
+        for stage in ("主航线", "协力试炼", *sorted(FIGHT_STAGES)):
             with self.subTest(stage=stage):
                 entry, options = Task("Battle", stage=stage).compile()
                 plain = self.replay(entry, options)
@@ -95,7 +100,8 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(len(self.controller.clicks), count)
 
     def test_repeat_limit_and_energy_stop(self):
-        for stage, times in (("悬赏·1", 3), ("清障·1", 2)):
+        for stage in sorted(FIGHT_STAGES):
+            times = 3 if stage == "悬赏·1" else 2
             entry, options = Task("Battle", stage=stage, mode="指定次数", times=str(times)).compile()
             nodes = self.replay(entry, options, ["BattleLow"])
             for name in ("BattleRound", "BattleDeploy", "BattleWon"):
@@ -112,12 +118,141 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(nodes.count("BattleDeploy"), 1)
         self.assertNotIn("BattleHome", nodes)
 
+    def test_mainline_story_and_limit(self):
+        entry, options = Task("Mainline", stages="2").compile()
+        nodes = self.replay(entry, options)
+        self.assertEqual(nodes.count("MainStory"), 2)
+        self.assertEqual(nodes.count("MainSkipConfirm"), 2)
+        self.assertNotIn("MainDeploy", nodes)
+        self.assertEqual(nodes[-2:], ["MainLimit", "ZeroHome"])
+        nodes = self.replay(entry, options, ["MainSkipConfirm", "MainReward", "MainFinish"], success=False)
+        self.assertEqual(nodes[-1], "MainSkip")
+        self.assertNotIn((794, 521), self.controller.clicks)
+        nodes = self.replay(entry, options, ["MainSkipConfirm", "MainReward"])
+        self.assertEqual(nodes.count("MainFinish"), 2)
+        self.assertNotIn((794, 521), self.controller.clicks)
+
+    def test_mainline_uses_chapter_marker_and_falls_back_to_progress(self):
+        entry, options = Task("Mainline", stages="2").compile()
+        # Start on the chapter map. Go to the overview once, then take the
+        # chapter shortcut. Simulate the overview match only on the first pass.
+        options["MainLocate"] = {"max_hit": 1}
+        nodes = self.replay(entry, options, ["MainOpen", "MainStartMap", "MainStory", "MainLow",
+                                             "MainFailed", "MainReward"])
+        self.assertEqual(nodes.count("MainRecord"), 2)
+        self.assertEqual(nodes.count("MainNext"), 1)
+        self.assertEqual(nodes.count("MainDeploy"), 2)
+        self.assertNotIn("MainChapter", nodes)
+        self.assertEqual(nodes[-2:], ["MainLimit", "ZeroHome"])
+        self.assertEqual(self.graph["MainCurrent"]["next"][-1], "MainChapter")
+        self.assertEqual(self.graph["MainChapter"]["next"], ["MainLocate"])
+
+    def test_mainline_victory_low_energy_and_unrecognized_result(self):
+        entry, options = Task("Mainline").compile()
+        nodes = self.replay(entry, options, ["MainStory", "MainLow", "MainFailed", "MainReward"])
+        self.assertEqual(nodes.count("MainDeploy"), 1)
+        self.assertIn("MainWon", nodes)
+        self.assertEqual(nodes[-2:], ["MainLimit", "ZeroHome"])
+        nodes = self.replay(entry, options, ["MainStory"])
+        self.assertEqual(nodes[-3:], ["MainLow", "MainLowHome", "ZeroHome"])
+        self.assertNotIn("MainDeploy", nodes)
+        nodes = self.replay(entry, options, ["MainStory", "MainLow", "MainWon", "MainFailed", "MainSkip"],
+                            success=False)
+        self.assertEqual(nodes.count("MainDeploy"), 1)
+        self.assertEqual(nodes[-1], "MainWait")
+
+    def test_mainline_does_not_open_other_modules(self):
+        for name, node in self.graph.items():
+            if name.startswith("Main"):
+                for target in node.get("next", []):
+                    self.assertTrue(target.startswith("Main") or target in ("ZeroHome", "[Anchor]MainFollowing"))
+            else:
+                self.assertFalse(any(target.startswith("Main") for target in node.get("next", [])))
+
+    def test_packaged_mainline_keeps_the_expected_chapter_and_stage(self):
+        import re
+        graph = compile_mainline({k: v for k, v in self.graph.items() if k.startswith("Main")})
+        self.assertEqual(graph["MainCurrent"]["next"], ["MainLocate", "[Anchor]MainSameChapter", "MainChapter"])
+        self.assertEqual(graph["MainChapterId3"]["anchor"]["MainSameChapter"], "MainSameChapter3")
+        self.assertEqual(graph["MainSameChapter3"]["next"], ["[Anchor]MainExpected", "MainChapter"])
+        for stage in range(1, 99):
+            target = graph[f"MainRemember{stage}"]["anchor"]["MainExpected"]
+            shortcut = graph[target]
+            pattern, = shortcut["all_of"][1]["expected"]
+            self.assertTrue(re.fullmatch(pattern, f"3-{stage + 1}"))
+            self.assertFalse(re.fullmatch(pattern, f"3-{stage}"))
+            self.assertEqual(shortcut["next"], [f"MainRemember{stage + 1}"])
+        self.assertEqual(graph["MainRemember99"]["anchor"]["MainExpected"], "MainChapter")
+        self.assertIn("MainNext", self.graph)
+        self.assertTrue(Resource().override_pipeline(graph))
+
     def test_chapter_home_is_only_reachable_from_startup(self):
         callers = {name for name, node in self.graph.items()
                    if "ZeroChapterHome" in node.get("next", [])}
-        self.assertEqual(callers, {"ZeroWait", "ZeroWake"})
-        nodes = self.replay("ZeroWait", {}, ["ZeroHome", "ZeroEnter", "ZeroWake"], success=False)
-        self.assertEqual(nodes, ["ZeroWait", "ZeroChapterHome"])
+        self.assertEqual(callers, {"ZeroWait"})
+        nodes = self.replay("ZeroWait", {}, ["ZeroHomeCandidate", "ZeroEnter", "ZeroWake",
+                                             "ZeroManual", "ZeroLoading"], success=False)
+        self.assertEqual(nodes, ["ZeroWait", "ZeroChapterHome", "ZeroWait"])
         self.assertEqual(self.controller.clicks, [(235, 42)])
-        self.assertEqual(self.replay("ZeroWait", {}), ["ZeroWait", "ZeroHome"])
+        self.assertEqual(self.replay("ZeroWait", {}), ["ZeroWait", "ZeroHomeCandidate", "ZeroHome"])
         self.assertEqual(self.controller.clicks, [])
+
+    def test_transient_home_is_not_enough(self):
+        self.replay("ZeroWait", {}, ["ZeroHome", "ZeroManual", "ZeroLoading"], success=False)
+        self.assertEqual(self.controller.clicks, [])
+        for key in ("ZeroManual", "ZeroLoading"):
+            self.assertNotIn("action", self.graph[key])
+            self.assertGreater(self.graph[key]["timeout"], 120000)
+
+    def test_every_stage_checks_the_same_name_before_deploy_and_at_result(self):
+        import re
+        for stage in FIGHT_STAGES:
+            options = cases("战斗入口")[stage]
+            for key in ("TrialLabel", "BattleStage", "BattleTeamStage", "BattleResultStage"):
+                pattern, = options[key]["expected"]
+                self.assertEqual({name for name in FIGHT_STAGES if re.fullmatch(pattern, name)}, {stage})
+        self.assertEqual(self.graph["TrialLevel"]["all_of"], ["TrialMapTitle", "TrialLabel"])
+        self.assertEqual(self.graph["TrialReady"]["all_of"], ["BattleStage", "BattleCost"])
+
+    def test_locked_reward_never_counts_as_claimed(self):
+        import re
+        for tier in range(20, 101, 20):
+            gate = f"DailyReached{tier}"
+            for key in (f"DailyChecked{tier}", f"DailyTier{tier}"):
+                self.assertIn(gate, self.graph[key]["all_of"])
+            page, label, score = self.graph[gate]["all_of"]
+            self.assertEqual((page, label), ("DailyPage", f"DailyLabel{tier}"))
+            for value in range(0, 101, 20):
+                self.assertEqual(bool(re.fullmatch(score["expected"][0], str(value))), value >= tier)
+
+    def test_journal_is_separate_and_does_not_claim_weeklies(self):
+        claims = ["JournalClaim1", "JournalClaim2", "JournalClaim3"]
+        for key in claims:
+            self.assertIn("JournalDaily", self.graph[key]["all_of"])
+        counts = [f"JournalCount{n}" for n in range(1, 5)]
+        nodes = self.replay("Journal", {}, counts)
+        self.assertEqual(nodes[-3:], ["JournalCheck", "JournalDone", "ZeroHome"])
+        self.assertFalse(any(node.startswith("Daily") for node in nodes))
+        nodes = self.replay("Journal", {}, ["JournalCheck"], success=False)
+        self.assertEqual(nodes[-1], "JournalSelect")
+        self.assertEqual(len(self.controller.clicks), 3)
+
+    def test_journal_requires_decreasing_count_before_another_click(self):
+        nodes = self.replay("Journal", {}, ["JournalCount1", "JournalReward"], success=False)
+        self.assertEqual(nodes[-2:], ["JournalReset", "JournalClaim1"])
+        self.assertEqual(self.controller.clicks.count((1130, 301)), 1)
+        nodes = self.replay("Journal", {"JournalCheck": {"next": ["JournalCount4"]}})
+        self.assertEqual([n for n in nodes if n.startswith("JournalCount")],
+                         ["JournalCount4", "JournalCount3", "JournalCount2", "JournalCount1"])
+        self.assertEqual(nodes.count("JournalClaim1"), 4)
+        self.assertEqual(nodes[-2:], ["JournalDone", "ZeroHome"])
+
+    def test_daily_scans_both_pages_before_tiers(self):
+        claims = ["DailyClaim", *[f"DailyClaim{n}" for n in range(2, 7)]]
+        nodes = self.replay("DailyCheck", {}, claims)
+        self.assertEqual(nodes, ["DailyCheck", "DailyScanBottom", "DailyFinished",
+                                 "DailyScore", "DailyBack", "ZeroHome"])
+        for index, claim in enumerate(claims):
+            nodes = self.replay("DailyCheck", {}, claims[:index] + ["DailyDismiss"], success=False)
+            self.assertEqual(nodes[-1], claim)
+            self.assertEqual(len(self.controller.clicks), 1)

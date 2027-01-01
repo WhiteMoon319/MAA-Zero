@@ -30,6 +30,8 @@ class Task:
     mode: str = "仅选关"
     times: str = "1"
     enabled: bool = False
+    advance: str = "指定关数"
+    stages: str = "1"
 
     @property
     def title(self):
@@ -37,6 +39,8 @@ class Task:
 
     @property
     def summary(self):
+        if self.entry == "Mainline":
+            return f"最多 {self.stages} 关" if self.advance == "指定关数" else self.advance
         if self.entry == "Gift":
             return f"{self.recipient} · 1 件"
         if self.entry == "Battle":
@@ -55,7 +59,16 @@ class Task:
         if self.entry not in TASK_NAMES:
             raise ValueError("任务名称无效")
         override = {}
-        if self.entry == "Gift":
+        if self.entry == "Mainline":
+            if self.advance not in cases("主线推进"):
+                raise ValueError("请选择主线推进方式")
+            override.update(cases("主线推进")[self.advance])
+            if self.advance == "指定关数":
+                if not (self.stages.isascii() and self.stages.isdecimal()
+                        and len(self.stages) <= 2 and not self.stages.startswith("0")):
+                    raise ValueError("主线关数须为 1 至 99 的整数")
+                override["MainCurrent"] = {"max_hit": int(self.stages)}
+        elif self.entry == "Gift":
             if self.recipient == "未选择" or self.recipient not in cases("赠送角色"):
                 raise ValueError("请选择赠送角色")
             override.update(cases("是否赠送")["Yes"])
