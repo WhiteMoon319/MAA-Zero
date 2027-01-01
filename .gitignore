@@ -442,6 +442,11 @@ enc_temp_folder/*
 .nuke/temp/*
 
 # Build
+/adb/platform-tools/
+*.jks
+*.keystore
+*.p12
+*.dpapi.xml
 deps/*
 !deps/tools/
 deps/tools/*

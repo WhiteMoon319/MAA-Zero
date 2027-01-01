@@ -1,0 +1,14 @@
+// MaaFwApp's profile only supports a suffix. Override the final application ID
+// after build-type suffixes, keeping the upstream namespace and JNI names intact.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            def components = project.extensions.getByName('androidComponents')
+            components.onVariants(components.selector().all()) { variant ->
+                if (variant.buildType in ['debug', 'release']) {
+                    variant.applicationId.set('com.whitemoon319.maazero')
+                }
+            }
+        }
+    }
+}

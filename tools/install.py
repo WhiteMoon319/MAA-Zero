@@ -18,6 +18,7 @@ except ModuleNotFoundError as e:
     ) from e
 
 from configure import configure_ocr_model
+from mainline import compile_mainline
 
 
 working_dir = Path(__file__).parent.parent.resolve()
@@ -38,6 +39,8 @@ native_mumu = os_name == "win" and arch == "x86_64"
 portable = len(sys.argv) == 5
 if portable:
     install_path = working_dir / "build" / "MaaZero-win-x86_64"
+elif os_name == "android":
+    install_path = working_dir / "build" / "android" / "pi"
 
 
 def install_windows_exe(source):
@@ -97,6 +100,9 @@ def install_resource():
         install_path / "resource",
         dirs_exist_ok=True,
     )
+    path = install_path / "resource/pipeline/mainline.json"
+    graph = compile_mainline(jsonc.loads(path.read_text(encoding="utf-8")))
+    path.write_text(jsonc.dumps(graph, ensure_ascii=False, indent=4), encoding="utf-8")
     shutil.copy2(
         working_dir / "assets" / "interface.json",
         install_path,
@@ -107,7 +113,18 @@ def install_resource():
 
     interface["version"] = version
     shutil.copy2(working_dir / "assets" / icon, install_path)
+    if os_name == "android":
+        interface["welcome"] = (working_dir / "Android/welcome.md").read_text(encoding="utf-8")
+        interface["license"] = (
+            "[Maa Zero 资源](https://github.com/WhiteMoon319/MAA-Zero) · MIT\n\n"
+            "[MaaFwApp](https://github.com/Aliothmoon/MaaFwApp/tree/v0.4.2) · AGPL-3.0\n\n"
+            "[MaaFramework](https://github.com/MaaXYZ/MaaFramework) · LGPL-3.0"
+        )
     if native_mumu:
+        interface["welcome"] += (
+            "\n\nMuMu 多屏会自动查找模拟器自带的 ADB。若电脑没有可用的 ADB，"
+            "请运行程序目录里的 `Install-ADB.cmd`，完成后重启 Maa Zero。"
+        )
         plugin = working_dir / "controller" / "target" / "release" / "zero_mumu.dll"
         if not plugin.is_file():
             raise FileNotFoundError("请先执行 cargo build --manifest-path controller/Cargo.toml --release --locked")
@@ -127,6 +144,8 @@ def install_resource():
 
 
 def install_chores():
+    if os_name == "win":
+        shutil.copy2(working_dir / "Install-ADB.cmd", install_path)
     if os_name == "win" and not portable:
         for filename in ("Maa Zero.cmd", "run_zero.py", "zero_settings.py", "zero_queue.py", "requirements.txt"):
             shutil.copy2(working_dir / filename, install_path)
@@ -155,13 +174,13 @@ if __name__ == "__main__":
             install_windows_exe(install_path / windows_exe)
     install_resource()
     install_chores()
-    if not portable:
+    if not portable and os_name != "android":
         install_agent()
     if portable:
         archive = install_path.with_suffix(".zip")
         with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=5) as z:
             for name in (windows_exe, icon, "interface.json", "LICENSE", "MXU-LICENSE", "README.md",
-                         "controllers", "resource", "maafw"):
+                         "Install-ADB.cmd", "controllers", "resource", "maafw"):
                 item = install_path / name
                 for f in sorted(item.rglob("*")) if item.is_dir() else [item]:
                     if f.is_file():

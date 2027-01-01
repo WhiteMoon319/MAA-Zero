@@ -1,9 +1,16 @@
-assets: ../install
+assets: ../build/android/pi
+inference: onnx
 include:
   - interface.json
   - MaaZero.png
   - resource/**
   - LICENSE
+
+display:
+  foreground: true
+  presets:
+    - { width: 1280, height: 720, dpi: 240 }
+    - { width: 1920, height: 1080, dpi: 280 }
 
 app:
   id: maazero
