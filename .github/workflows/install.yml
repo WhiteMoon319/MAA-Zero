@@ -268,7 +268,9 @@ jobs:
           printf '%s\n' "$report"
           if [[ "$IS_RELEASE" == true ]]; then
             grep -Fxq 'Number of signers: 1' <<< "$report"
-            grep -Fxq 'Signer #1 certificate SHA-256 digest: 412562e6140fe75737d920cae73a239a0205cc9e635593f0c11bb4dcef20fa4b' <<< "$report"
+            # apksigner uses either "Signer #1" or the scheme name, e.g. "V3.0 Signer:".
+            fingerprints=$(awk -F 'certificate SHA-256 digest: ' 'NF == 2 {print $2}' <<< "$report" | sort -u)
+            test "$fingerprints" = '412562e6140fe75737d920cae73a239a0205cc9e635593f0c11bb4dcef20fa4b'
           fi
 
       - uses: actions/upload-artifact@v4
