@@ -1,11 +1,10 @@
 import queue
-import shutil
 import threading
 import tkinter as tk
 from datetime import datetime
 from tkinter import messagebox, simpledialog, ttk
 
-from run_zero import Cancelled, run
+from run_zero import ADB_MISSING, Cancelled, resolve_adb, run
 from zero_queue import (
     ASSETS, FIGHT_STAGES, INTERFACE, PINNED, ROOT, TASK_NAMES, Task, cases, compile_rows,
     load_profiles, move_row, normalize, save_profiles, select_rows,
@@ -162,14 +161,15 @@ class ZeroWindow:
         self.inputs.append(self.enable_box)
         self.fields = {}
         for name, label in [("name", "任务名称"), ("recipient", "赠送角色"), ("stage", "战斗入口"),
-                            ("mode", "作战模式"), ("times", "作战次数")]:
+                            ("mode", "作战模式"), ("times", "作战次数"),
+                            ("advance", "主线推进"), ("stages", "最多关数")]:
             row = ttk.Frame(self.editor)
             var = tk.StringVar()
             ttk.Label(row, text=label).pack(side="left")
             if name == "name":
                 box = ttk.Entry(row, textvariable=var, width=21)
-            elif name == "times":
-                box = ttk.Spinbox(row, textvariable=var, from_=1, to=999, width=20)
+            elif name in ("times", "stages"):
+                box = ttk.Spinbox(row, textvariable=var, from_=1, to=99 if name == "stages" else 999, width=20)
             else:
                 box = ttk.Combobox(row, textvariable=var, values=list(cases(label)), width=20, state="readonly")
             box.pack(side="right")
@@ -251,8 +251,9 @@ class ZeroWindow:
             for key, (row, var, box) in self.fields.items():
                 var.set(getattr(task, key))
                 row.pack_forget()
-                if key == "name" or (key == "recipient" and task.entry == "Gift") or (
-                        key in ("stage", "mode", "times") and task.entry == "Battle"):
+                if (key == "name" or (key == "recipient" and task.entry == "Gift")
+                        or (key in ("stage", "mode", "times") and task.entry == "Battle")
+                        or (key in ("advance", "stages") and task.entry == "Mainline")):
                     row.pack(fill="x", pady=3)
             self.loading = False
         self.refresh()
@@ -276,6 +277,11 @@ class ZeroWindow:
             elif count and task.times.isdecimal() and len(task.times) <= 3:
                 note = f"最多消耗 {int(task.times) * 30} 精神力。体力不足会提前结束。"
             self.note.configure(text=note)
+        elif task and task.entry == "Mainline":
+            count = task.advance == "指定关数"
+            self.fields["stages"][2].configure(state="normal" if idle and count else "disabled")
+            self.note.configure(text="剧情关也计入关数。每场作战 10 精神力，不补充。"
+                                if count else "连续推进，直至精神力不足或作战失败。")
         elif task:
             self.note.configure(text="启动固定在开头，统一领奖固定在末尾。" if task.entry in PINNED else "")
         for name, btn in self.buttons.items():
@@ -417,9 +423,9 @@ class ZeroWindow:
         if not serial:
             self.log("请填写 MuMu 地址。")
             return
-        adb = shutil.which("adb")
+        adb = resolve_adb()
         if not adb:
-            self.log("找不到 adb，请检查 PATH。")
+            self.log(ADB_MISSING)
             return
         if not self.save(quiet=True):
             return

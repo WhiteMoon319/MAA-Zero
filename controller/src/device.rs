@@ -98,6 +98,7 @@ struct Session {
 
 pub struct Device {
     pub serial: String,
+    adb_path: Option<std::path::PathBuf>,
     session: Mutex<Session>,
 }
 
@@ -109,12 +110,13 @@ impl Device {
         }
         Some(Self {
             serial: serial.into(),
+            adb_path: crate::adb::resolve(),
             session: Mutex::default(),
         })
     }
 
     fn adb(&self, args: &[&str]) -> Option<Vec<u8>> {
-        let mut child = Command::new("adb.exe")
+        let mut child = Command::new(self.adb_path.as_ref()?)
             .args(["-s", &self.serial])
             .args(args)
             .creation_flags(0x08000000)
@@ -320,6 +322,18 @@ mod tests {
         drop(state);
         assert_eq!(d.swipe(1, 2, 3, 4, 120), None);
         assert!(d.session.lock().unwrap().frame.is_none());
+    }
+
+    #[test]
+    #[ignore = "requires a running local MuMu instance, no game needed"]
+    fn read_only_adb_connection() {
+        let d = Device::new(&std::env::var("ZERO_TEST_SERIAL").unwrap()).unwrap();
+        println!("ADB: {:?}", d.adb_path);
+        assert!(d.connect());
+        assert_eq!(
+            d.adb(&["shell", "echo", "verified"]).unwrap().trim_ascii(),
+            b"verified"
+        );
     }
 
     #[test]

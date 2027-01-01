@@ -32,6 +32,17 @@ class WindowTests(unittest.TestCase):
             time.sleep(0.025)
         self.assertIsNone(self.ui.stop)
 
+    def test_mainline_limits(self):
+        ui = self.ui
+        index = next(i for i, row in enumerate(ui.rows) if row.entry == "Mainline")
+        self.select(index)
+        self.assertFalse(ui.rows[index].enabled)
+        ui.fields["stages"][1].set("5")
+        self.assertEqual(ui.rows[index].compile()[1]["MainCurrent"]["max_hit"], 5)
+        ui.fields["advance"][1].set("推到精神力不足")
+        self.assertTrue(ui.fields["stages"][2].instate(["disabled"]))
+        self.assertEqual(ui.rows[index].compile()[1]["MainCurrent"]["max_hit"], 4294967295)
+
     def test_copy_and_switch(self):
         ui = self.ui
         self.assertTrue(ui.buttons["执行所选任务"].instate(["disabled"]))
@@ -54,7 +65,7 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(ui.rows[4].times, "3")
         self.assertFalse(any(r.enabled for r in ui.rows))
 
-    @patch("zero_settings.shutil.which", return_value="offline")
+    @patch("zero_settings.resolve_adb", return_value="offline")
     @patch("zero_settings.run")
     def test_scope_and_preview(self, runner, which):
         ui = self.ui
@@ -64,7 +75,8 @@ class WindowTests(unittest.TestCase):
         runner.assert_not_called()
         self.assertIn("请选择赠送角色", ui.output.get("1.0", "end"))
         ui.fields["recipient"][1].set("洛无愿")
-        self.select(5)
+        award = next(i for i, row in enumerate(ui.rows) if row.entry == "Award")
+        self.select(award)
         ui.toggle()
         ui.launch(preview=True)
         runner.assert_not_called()
@@ -79,4 +91,4 @@ class WindowTests(unittest.TestCase):
         ui.launch("one")
         self.wait_worker()
         self.assertEqual([k for k, _ in runner.call_args.args[2]], ["Gift"])
-        self.assertEqual(ui.states[5], "未参与")
+        self.assertEqual(ui.states[award], "未参与")

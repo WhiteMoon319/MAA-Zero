@@ -1,3 +1,4 @@
+mod adb;
 mod device;
 mod image;
 
