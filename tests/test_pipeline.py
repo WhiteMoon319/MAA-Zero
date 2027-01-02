@@ -190,15 +190,15 @@ class PipelineTests(unittest.TestCase):
         callers = {name for name, node in self.graph.items()
                    if "ZeroChapterHome" in node.get("next", [])}
         self.assertEqual(callers, {"ZeroWait"})
-        nodes = self.replay("ZeroWait", {}, ["ZeroHomeCandidate", "ZeroEnter", "ZeroWake",
+        nodes = self.replay("ZeroWait", {}, ["ZeroDownload", "ZeroHomeCandidate", "ZeroEnter", "ZeroWake",
                                              "ZeroManual", "ZeroLoading"], success=False)
         self.assertEqual(nodes, ["ZeroWait", "ZeroChapterHome", "ZeroWait"])
         self.assertEqual(self.controller.clicks, [(235, 42)])
-        self.assertEqual(self.replay("ZeroWait", {}), ["ZeroWait", "ZeroHomeCandidate", "ZeroHome"])
+        self.assertEqual(self.replay("ZeroWait", {}, ["ZeroDownload"]), ["ZeroWait", "ZeroHomeCandidate", "ZeroHome"])
         self.assertEqual(self.controller.clicks, [])
 
     def test_transient_home_is_not_enough(self):
-        self.replay("ZeroWait", {}, ["ZeroHome", "ZeroManual", "ZeroLoading"], success=False)
+        self.replay("ZeroWait", {}, ["ZeroDownload", "ZeroHome", "ZeroManual", "ZeroLoading"], success=False)
         self.assertEqual(self.controller.clicks, [])
         for key in ("ZeroManual", "ZeroLoading"):
             self.assertNotIn("action", self.graph[key])
@@ -222,35 +222,50 @@ class PipelineTests(unittest.TestCase):
                 self.assertIn(gate, self.graph[key]["all_of"])
             page, label, score = self.graph[gate]["all_of"]
             self.assertEqual((page, label), ("DailyPage", f"DailyLabel{tier}"))
-            for value in range(0, 101, 20):
+            for value in range(0, 121, 20):
                 self.assertEqual(bool(re.fullmatch(score["expected"][0], str(value))), value >= tier)
 
-    def test_journal_is_separate_and_does_not_claim_weeklies(self):
-        claims = ["JournalClaim1", "JournalClaim2", "JournalClaim3"]
-        for key in claims:
-            self.assertIn("JournalDaily", self.graph[key]["all_of"])
-        counts = [f"JournalCount{n}" for n in range(1, 5)]
-        nodes = self.replay("Journal", {}, counts)
-        self.assertEqual(nodes[-3:], ["JournalCheck", "JournalDone", "ZeroHome"])
-        self.assertFalse(any(node.startswith("Daily") for node in nodes))
-        nodes = self.replay("Journal", {}, ["JournalCheck"], success=False)
-        self.assertEqual(nodes[-1], "JournalSelect")
-        self.assertEqual(len(self.controller.clicks), 3)
+    def test_download_returns_to_startup_once(self):
+        nodes = self.replay("ZeroWait", {})
+        self.assertEqual(nodes.count("ZeroDownload"), 1)
+        self.assertEqual(self.controller.clicks, [(816, 525)])
+        self.assertEqual(nodes[-1], "ZeroHome")
 
-    def test_journal_requires_decreasing_count_before_another_click(self):
-        nodes = self.replay("Journal", {}, ["JournalCount1", "JournalReward"], success=False)
-        self.assertEqual(nodes[-2:], ["JournalReset", "JournalClaim1"])
-        self.assertEqual(self.controller.clicks.count((1130, 301)), 1)
-        nodes = self.replay("Journal", {"JournalCheck": {"next": ["JournalCount4"]}})
-        self.assertEqual([n for n in nodes if n.startswith("JournalCount")],
-                         ["JournalCount4", "JournalCount3", "JournalCount2", "JournalCount1"])
-        self.assertEqual(nodes.count("JournalClaim1"), 4)
+    def test_journal_checks_both_pages_before_claiming(self):
+        for claim, page in [("JournalClaimDaily", "JournalDaily"), ("JournalClaimGifts", "JournalGifts")]:
+            self.assertIn(page, self.graph[claim]["all_of"])
+        nodes = self.replay("Journal", {}, ["JournalClaimDaily", "JournalClaimGifts"])
+        self.assertEqual(nodes[-3:], ["JournalToGifts", "JournalDone", "ZeroHome"])
+        self.assertNotIn((1116, 650), self.controller.clicks)
+        nodes = self.replay("Journal", {})
+        self.assertEqual(nodes.count("JournalReward"), 2)
+        self.assertEqual(self.controller.clicks.count((1116, 650)), 2)
         self.assertEqual(nodes[-2:], ["JournalDone", "ZeroHome"])
+
+    def test_journal_never_reclicks_an_unchanged_button(self):
+        for missing in ("JournalToGifts", "JournalDone"):
+            nodes = self.replay("Journal", {}, [missing, "JournalReward"], success=False)
+            self.assertEqual(nodes.count("JournalClaimDaily"), 1)
+            self.assertEqual(nodes.count("JournalClaimGifts"), int(missing == "JournalDone"))
+
+    def test_activity_stops_at_current_score(self):
+        for score in range(0, 101, 20):
+            misses = [f"DailyStop{tier}" for tier in range(0, score, 20)]
+            nodes = self.replay("DailyPending", {}, misses)
+            self.assertEqual(nodes[-3:], ["DailyScore", "DailyBack", "ZeroHome"])
+            self.assertEqual("DailyScroll100" in nodes, score == 100)
+            self.assertEqual([node for node in nodes if node.startswith("DailyChecked")],
+                             [f"DailyChecked{tier}" for tier in range(20, score + 1, 20)])
+
+    def test_activity_requires_check_after_claim(self):
+        nodes = self.replay("DailyPending", {}, ["DailyStop0", "DailyChecked20"], success=False)
+        self.assertEqual(nodes[-2:], ["DailyTier20", "DailyTierDismiss"])
+        self.assertEqual(self.controller.clicks.count((465, 636)), 1)
 
     def test_daily_scans_both_pages_before_tiers(self):
         claims = ["DailyClaim", *[f"DailyClaim{n}" for n in range(2, 7)]]
         nodes = self.replay("DailyCheck", {}, claims)
-        self.assertEqual(nodes, ["DailyCheck", "DailyScanBottom", "DailyFinished",
+        self.assertEqual(nodes, ["DailyCheck", "DailyScanBottom", "DailyPending", "DailyStop0",
                                  "DailyScore", "DailyBack", "ZeroHome"])
         for index, claim in enumerate(claims):
             nodes = self.replay("DailyCheck", {}, claims[:index] + ["DailyDismiss"], success=False)

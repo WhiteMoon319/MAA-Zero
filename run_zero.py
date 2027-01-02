@@ -165,8 +165,10 @@ class TaskProgress(ContextEventSink):
     def on_node_action(self, context, noti_type, detail):
         if noti_type != NotificationType.Succeeded:
             return
-        if detail.name == "ZeroManual":
-            self.log("请手动处理登录、下载确认或游戏弹窗并进入首页，最多等待 10 分钟。")
+        if detail.name == "ZeroDownload":
+            self.log("已确认游戏资源下载。")
+        elif detail.name == "ZeroManual":
+            self.log("请手动处理登录或游戏弹窗并进入首页，最多等待 10 分钟。")
         elif detail.name == "ZeroLoading":
             self.log("游戏正在加载资源，最多等待 15 分钟。")
         elif detail.name == "ZeroHomeCandidate":
@@ -254,13 +256,16 @@ def execute(tasker, entry, override, stop=None, log=print):
         log("已领取免费礼遇。")
     elif entry == "Journal":
         if "JournalDone" not in names:
-            raise RuntimeError("未确认手记每日搜获的领取状态。")
+            raise RuntimeError("未确认每日搜获和远洋馈赠的领取状态。")
         count = sum(name.startswith("JournalClaim") for name in names)
-        log(f"手记每日搜获已检查，点击领取 {count} 次。")
+        log(f"已核对每日搜获和远洋馈赠，一键领取 {count} 次。")
         return "已完成" if count else "已跳过"
     elif entry == "Award":
         score = next((node.recognition.best_result.text for node in nodes if node.name == "DailyScore"), None)
-        log(f"已确认 {names.count('DailyDismiss')} 次奖励弹窗。" + (f"本日活跃 {score}/100。" if score else ""))
+        tiers = [name.removeprefix("DailyTier") for name in names if name.removeprefix("DailyTier").isdigit()]
+        log(f"已确认 {names.count('DailyDismiss')} 次航务奖励弹窗。" + (f"本日活跃 {score}。" if score else ""))
+        if tiers:
+            log(f"已领取并复核活跃档位 {'、'.join(tiers)}。")
 
 
 def recover_home(tasker, entry, override, stop):

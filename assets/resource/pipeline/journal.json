@@ -96,19 +96,32 @@
     "JournalCheck": {
         "recognition": "And",
         "all_of": ["JournalDaily"],
-        "next": ["JournalCount1", "JournalCount2", "JournalCount3", "JournalCount4", "JournalDone"]
+        "next": ["JournalClaimDaily", "JournalToGifts"]
     },
-    "JournalScroll": {
+    "JournalClaimDaily": {
         "recognition": "And",
-        "all_of": ["JournalDaily"],
-        "action": "Swipe",
-        "begin": [625, 526],
-        "end": [625, 278],
-        "duration": 550,
-        "post_delay": 1400,
-        "next": ["JournalClaim1", "JournalClaim2", "JournalClaim3"]
+        "all_of": [
+            "JournalDaily",
+            {
+                "recognition": "OCR",
+                "roi": [992, 630, 255, 45],
+                "only_rec": true,
+                "expected": [
+                    "^一键领取 *[(（] *[1-9][0-9]* *[)）]$"
+                ],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1116, 650],
+        "max_hit": 1,
+        "post_delay": 2100,
+        "next": ["JournalReward", "JournalToGifts"],
+        "anchor": {
+            "JournalAfter": "JournalToGifts"
+        }
     },
-    "JournalDone": {
+    "JournalToGifts": {
         "recognition": "And",
         "all_of": [
             "JournalDaily",
@@ -117,20 +130,83 @@
                 "roi": [992, 630, 255, 45],
                 "only_rec": true,
                 "expected": ["^一键领取$"],
-                "threshold": 0.85
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [946, 82],
+        "max_hit": 1,
+        "post_delay": 1500,
+        "next": ["JournalClaimGifts", "JournalDone"]
+    },
+    "JournalGifts": {
+        "recognition": "And",
+        "all_of": [
+            "JournalMenu",
+            {
+                "recognition": "OCR",
+                "roi": [396, 294, 108, 42],
+                "only_rec": true,
+                "expected": ["^启程图志$"],
+                "threshold": 0.8
             },
             {
-                "recognition": "ColorMatch",
-                "roi": [651, 188, 16, 16],
-                "lower": [185, 35, 40],
-                "upper": [255, 120, 128],
-                "count": 42,
-                "connected": false,
-                "inverse": true
+                "recognition": "OCR",
+                "roi": [1095, 126, 117, 39],
+                "only_rec": true,
+                "expected": ["^提升里程$"],
+                "threshold": 0.8
+            }
+        ]
+    },
+    "JournalClaimGifts": {
+        "recognition": "And",
+        "all_of": [
+            "JournalGifts",
+            {
+                "recognition": "OCR",
+                "roi": [992, 630, 255, 45],
+                "only_rec": true,
+                "expected": [
+                    "^一键领取 *[(（] *[1-9][0-9]* *[)）]$"
+                ],
+                "threshold": 0.8
+            }
+        ],
+        "action": "Click",
+        "target": [1116, 650],
+        "max_hit": 1,
+        "post_delay": 2100,
+        "next": ["JournalReward", "JournalDone"],
+        "anchor": {
+            "JournalAfter": "JournalDone"
+        }
+    },
+    "JournalReward": {
+        "recognition": "Or",
+        "action": "Click",
+        "target": [640, 670],
+        "max_hit": 2,
+        "post_delay": 1800,
+        "next": [
+            "[Anchor]JournalAfter"
+        ],
+        "any_of": ["DailyDismiss", "JournalRewardTitle"]
+    },
+    "JournalDone": {
+        "recognition": "And",
+        "all_of": [
+            "JournalGifts",
+            {
+                "recognition": "OCR",
+                "roi": [992, 630, 255, 45],
+                "only_rec": true,
+                "expected": ["^一键领取$"],
+                "threshold": 0.8
             }
         ],
         "focus": {
-            "Node.Action.Succeeded": "每日搜获没有剩余可领奖励，返回首页。"
+            "Node.Action.Succeeded": "已核对每日搜获和远洋馈赠，返回首页。"
         },
         "action": "Click",
         "target": [235, 42],
@@ -138,173 +214,23 @@
         "post_delay": 3600,
         "next": ["ZeroHome"]
     },
-    "JournalReward": {
-        "recognition": "And",
-        "all_of": ["DailyDismiss"],
-        "action": "Click",
-        "target": [640, 670],
-        "max_hit": 4,
-        "post_delay": 1800,
-        "next": ["[Anchor]JournalAfter"]
-    },
-    "JournalReset": {
-        "recognition": "And",
-        "all_of": ["JournalDaily"],
-        "action": "Swipe",
-        "begin": [625, 278],
-        "end": [625, 526],
-        "duration": 550,
-        "post_delay": 1400,
-        "next": ["JournalClaim1", "JournalClaim2", "JournalClaim3", "JournalScroll"]
-    },
-    "JournalClaim1": {
+    "JournalRewardTitle": {
         "recognition": "And",
         "all_of": [
-            "JournalDaily",
             {
-                "recognition": "ColorMatch",
-                "roi": [1050, 285, 160, 32],
-                "lower": [170, 30, 20],
-                "upper": [255, 115, 110],
-                "count": 2200,
-                "connected": false
+                "recognition": "OCR",
+                "roi": [487, 52, 306, 47],
+                "only_rec": true,
+                "expected": ["^(远洋馈赠|每日搜获|航海日志)已全部领取$"],
+                "threshold": 0.85
             },
             {
                 "recognition": "OCR",
-                "roi": [1075, 281, 113, 40],
+                "roi": [569, 664, 142, 28],
                 "only_rec": true,
-                "expected": ["^领取奖励$"],
-                "threshold": 0.87
-            }
-        ],
-        "action": "Click",
-        "target": [1130, 301],
-        "max_hit": 4,
-        "post_delay": 2000,
-        "next": ["JournalReward", "[Anchor]JournalAfter"]
-    },
-    "JournalClaim2": {
-        "recognition": "And",
-        "all_of": [
-            "JournalDaily",
-            {
-                "recognition": "ColorMatch",
-                "roi": [1050, 396, 160, 32],
-                "lower": [170, 30, 20],
-                "upper": [255, 115, 110],
-                "count": 2200,
-                "connected": false
-            },
-            {
-                "recognition": "OCR",
-                "roi": [1075, 392, 113, 40],
-                "only_rec": true,
-                "expected": ["^领取奖励$"],
-                "threshold": 0.87
-            }
-        ],
-        "action": "Click",
-        "target": [1130, 412],
-        "max_hit": 4,
-        "post_delay": 2000,
-        "next": ["JournalReward", "[Anchor]JournalAfter"]
-    },
-    "JournalClaim3": {
-        "recognition": "And",
-        "all_of": [
-            "JournalDaily",
-            {
-                "recognition": "ColorMatch",
-                "roi": [1050, 507, 160, 32],
-                "lower": [170, 30, 20],
-                "upper": [255, 115, 110],
-                "count": 2200,
-                "connected": false
-            },
-            {
-                "recognition": "OCR",
-                "roi": [1075, 503, 113, 40],
-                "only_rec": true,
-                "expected": ["^领取奖励$"],
-                "threshold": 0.87
-            }
-        ],
-        "action": "Click",
-        "target": [1130, 523],
-        "max_hit": 4,
-        "post_delay": 2000,
-        "next": ["JournalReward", "[Anchor]JournalAfter"]
-    },
-    "JournalCount1": {
-        "recognition": "And",
-        "all_of": [
-            "JournalDaily",
-            {
-                "recognition": "OCR",
-                "roi": [992, 630, 255, 45],
-                "only_rec": true,
-                "expected": ["^一键领取\\s*[(（]1[)）]$"],
+                "expected": ["触碰屏幕可退出"],
                 "threshold": 0.8
             }
-        ],
-        "anchor": {
-            "JournalAfter": "JournalDone"
-        },
-        "next": ["JournalReset"],
-        "max_hit": 1
-    },
-    "JournalCount2": {
-        "recognition": "And",
-        "all_of": [
-            "JournalDaily",
-            {
-                "recognition": "OCR",
-                "roi": [992, 630, 255, 45],
-                "only_rec": true,
-                "expected": ["^一键领取\\s*[(（]2[)）]$"],
-                "threshold": 0.8
-            }
-        ],
-        "anchor": {
-            "JournalAfter": "JournalCount1"
-        },
-        "next": ["JournalReset"],
-        "max_hit": 1
-    },
-    "JournalCount3": {
-        "recognition": "And",
-        "all_of": [
-            "JournalDaily",
-            {
-                "recognition": "OCR",
-                "roi": [992, 630, 255, 45],
-                "only_rec": true,
-                "expected": ["^一键领取\\s*[(（]3[)）]$"],
-                "threshold": 0.8
-            }
-        ],
-        "anchor": {
-            "JournalAfter": "JournalCount2"
-        },
-        "next": ["JournalReset"],
-        "max_hit": 1
-    },
-    "JournalCount4": {
-        "recognition": "And",
-        "all_of": [
-            "JournalDaily",
-            {
-                "recognition": "OCR",
-                "roi": [992, 630, 255, 45],
-                "only_rec": true,
-                "expected": ["^一键领取\\s*[(（]4[)）]$"],
-                "threshold": 0.8
-            }
-        ],
-        "anchor": {
-            "JournalAfter": "JournalCount3"
-        },
-        "next": ["JournalReset"],
-        "max_hit": 1
+        ]
     }
 }

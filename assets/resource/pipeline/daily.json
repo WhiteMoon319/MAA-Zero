@@ -18,7 +18,11 @@
         "target": [54, 133, 18, 16],
         "max_hit": 2,
         "post_delay": 3200,
-        "next": ["[Anchor]DailyTarget", "DailyTab", "DailyOpen"]
+        "next": [
+            "[Anchor]DailyTarget",
+            "DailyTab",
+            "DailyOpen"
+        ]
     },
     "DailyTab": {
         "recognition": "And",
@@ -42,7 +46,10 @@
         "target": [82, 218, 35, 14],
         "max_hit": 2,
         "post_delay": 1600,
-        "next": ["[Anchor]DailyTarget", "DailyTab"]
+        "next": [
+            "[Anchor]DailyTarget",
+            "DailyTab"
+        ]
     },
     "DailyPage": {
         "recognition": "And",
@@ -121,22 +128,6 @@
         "post_delay": 1400,
         "next": ["DailyResetList"]
     },
-    "DailyFinished": {
-        "recognition": "And",
-        "all_of": [
-            "DailyPage",
-            {
-                "recognition": "ColorMatch",
-                "roi": [152, 202, 16, 16],
-                "lower": [203, 153, 0],
-                "upper": [255, 235, 125],
-                "count": 30,
-                "connected": false,
-                "inverse": true
-            }
-        ],
-        "next": ["DailyScore", "DailyBack"]
-    },
     "DailyPending": {
         "recognition": "And",
         "all_of": ["DailyPage"],
@@ -145,14 +136,16 @@
         "end": [1125, 636],
         "duration": 650,
         "post_delay": 1200,
-        "next": ["DailyChecked20", "DailyTier20"],
+        "next": ["DailyStop0", "DailyChecked20", "DailyTier20"],
         "timeout": 7000
     },
     "DailyScore": {
         "recognition": "OCR",
         "roi": [263, 608, 95, 60],
         "only_rec": true,
-        "expected": ["^(0|[2468]0|100)$"],
+        "expected": [
+            "^(0|[2468]0|100|120)$"
+        ],
         "threshold": 0.85,
         "next": ["DailyBack"]
     },
@@ -173,7 +166,7 @@
         "end": [570, 168],
         "duration": 650,
         "post_delay": 1500,
-        "next": ["DailyClaim4", "DailyClaim5", "DailyClaim6", "DailyFinished", "DailyPending"]
+        "next": ["DailyClaim4", "DailyClaim5", "DailyClaim6", "DailyPending"]
     },
     "DailyResetList": {
         "recognition": "And",
